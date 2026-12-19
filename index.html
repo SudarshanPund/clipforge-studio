@@ -761,7 +761,7 @@ if res.returncode != 0:
 
       const $ = (id) => document.getElementById(id);
       let wakeLockSentinel = null;
-      const LOG_CACHE_KEY = 'clipforge_last_pipeline_v25';
+      const LOG_CACHE_KEY = 'clipforge_last_pipeline_v26';
 
       async function acquireWakeLock() {
         try {
@@ -1203,19 +1203,35 @@ Return ONLY valid JSON array (no markdown fences) with exactly ${count} objects:
           setStepState(1, 'done', `${meta.transcript_count || 0} lines • ${meta.heatmap_spikes?.length || 0} spikes`);
           setPipelineProgress(28);
           appendLog(`Loaded "${meta.title}" (${formatTime(meta.duration)})`, 'text-emerald-300');
-          if (!Number(meta.duration) && !(meta.segments && meta.segments.length)) {
-            appendLog('Note: This link returned 0:00 duration (likely a live stream). Use a finished VOD link for clipping.', 'text-amber-300');
-            throw new Error('This looks like a live stream (0:00 duration). Paste a finished VOD link to clip.');
+          const isLiveStream = !Number(meta.duration) && !(meta.segments && meta.segments.length);
+          let moments = [];
+          if (isLiveStream) {
+            setStepState(1, 'done', 'Live edge detected');
+            setStepState(2, 'done', 'Live Capture Mode');
+            setPipelineProgress(50);
+            const cleanTitle = (meta.title || 'Live Stream').replace(/\s+\d{4}-\d{2}-\d{2}.*$/, '').slice(0, 38);
+            const liveCount = Math.min(Number(state.clipCount) || 3, 5);
+            const liveLen = Number(state.clipLength) || 45;
+            appendLog(`Live stream detected (0:00 duration) — switching to Live Capture Mode!`, 'text-amber-300');
+            appendLog(`Recording ${liveCount} live ${liveLen}s clip(s) from the current stream edge (no VOD transcript exists yet).`, 'text-cyan-300');
+            moments = Array.from({ length: liveCount }, (_, idx) => ({
+              title: `${cleanTitle} (Live #${idx + 1})`,
+              start_time: 0,
+              end_time: liveLen,
+              score: 90,
+              reason: `Captured directly from live stream edge (${liveLen}s segment #${idx + 1}).`,
+              hook_caption: `LIVE #${idx + 1}`,
+            }));
+          } else {
+            // Step 2: OpenRouter AI viral scoring
+            setStepState(2, 'active', 'Scoring hooks via AI...');
+            moments = await pickViralMomentsWithOpenRouter(
+              meta, state.clipCount, state.clipLength, state.abortController.signal
+            );
+            setStepState(2, 'done', `Found ${moments.length} viral hooks`);
+            setPipelineProgress(50);
+            appendLog(`Selected ${moments.length} moments for vertical rendering`, 'text-emerald-300');
           }
-
-          // Step 2: OpenRouter AI viral scoring
-          setStepState(2, 'active', 'Scoring hooks via AI...');
-          const moments = await pickViralMomentsWithOpenRouter(
-            meta, state.clipCount, state.clipLength, state.abortController.signal
-          );
-          setStepState(2, 'done', `Found ${moments.length} viral hooks`);
-          setPipelineProgress(50);
-          appendLog(`Selected ${moments.length} moments for vertical rendering`, 'text-emerald-300');
 
           // Step 3 & 4: Section download + FFmpeg render per clip (with 1 auto-retry & real-time saving)
           const created = [];
@@ -1276,7 +1292,7 @@ Return ONLY valid JSON array (no markdown fences) with exactly ${count} objects:
                 // Immediately save & display each finished clip so none are ever lost!
                 state.clips = [newClip, ...state.clips];
                 updateClipBadge();
-                renderStudioResults(created, meta.title, formatTime(meta.duration), false);
+                renderStudioResults(created, meta.title, isLiveStream ? 'LIVE' : formatTime(meta.duration), false);
                 renderLibrary();
                 appendLog(`Finished #${i + 1} (${newClip.sizeMb} MB MP4 ready — added to Clips now!)`, 'text-emerald-300');
                 toast(`Clip #${i + 1} ready in Clips!`, 'success');
@@ -1306,7 +1322,7 @@ Return ONLY valid JSON array (no markdown fences) with exactly ${count} objects:
           $('pipelineSubtitle').textContent = `${created.length} MP4 clips rendered on your Modal backend`;
 
           updateClipBadge();
-          renderStudioResults(created, meta.title, formatTime(meta.duration), false);
+          renderStudioResults(created, meta.title, isLiveStream ? 'LIVE' : formatTime(meta.duration), false);
           renderLibrary();
           toast(`Generated ${created.length} viral Shorts!`, 'success');
         } catch (err) {
@@ -1704,7 +1720,7 @@ Return ONLY valid JSON array (no markdown fences) with exactly ${count} objects:
       try { updateVaultStatusUI(); } catch (e) {}
       const ready = $('jsReadyBadge');
       if (ready) {
-        ready.textContent = '• App Ready (v2.5)';
+        ready.textContent = '• App Ready (v2.6)';
         ready.className = 'ml-2 text-emerald-400 font-medium';
       }
     })();
