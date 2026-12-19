@@ -384,9 +384,15 @@
               <button id="cancelRunBtn" type="button" class="px-2.5 py-1 rounded-lg text-xs font-medium text-rose-300 bg-rose-500/10 border border-rose-500/25 hover:bg-rose-500/20 transition shrink-0">Stop</button>
             </div>
 
-            <!-- Overall Progress Bar -->
-            <div class="h-2 rounded-full bg-white/[0.06] overflow-hidden mb-4">
-              <div id="pipelineBar" class="h-full rounded-full bg-gradient-to-r from-indigo-500 via-violet-400 to-cyan-400 transition-all duration-500" style="width: 8%;"></div>
+            <!-- Overall Progress Bar + Percentage -->
+            <div class="mb-4">
+              <div class="flex items-center justify-between text-[11px] font-medium mb-1.5">
+                <span class="text-slate-400">Overall Progress</span>
+                <span id="pipelinePercent" class="font-mono font-semibold text-cyan-300">0%</span>
+              </div>
+              <div class="h-2.5 rounded-full bg-white/[0.07] overflow-hidden">
+                <div id="pipelineBar" class="h-full rounded-full bg-gradient-to-r from-indigo-500 via-violet-400 to-cyan-400 transition-all duration-500" style="width: 0%;"></div>
+              </div>
             </div>
 
             <!-- 4-Step Grid -->
@@ -418,7 +424,7 @@
             </div>
 
             <!-- Live Status Log -->
-            <div class="rounded-xl bg-obsidian/90 border border-white/[0.06] p-3 max-h-36 overflow-y-auto font-mono text-[11px] leading-relaxed text-slate-300 space-y-1" id="pipelineLog"></div>
+            <div class="rounded-xl bg-obsidian/90 border border-white/10 p-4 min-h-[220px] max-h-[420px] sm:max-h-[480px] overflow-y-auto font-mono text-xs leading-relaxed text-slate-300 space-y-1.5" id="pipelineLog"></div>
           </div>
 
           <!-- Architecture Metrics Strip -->
@@ -1003,7 +1009,7 @@ if res.returncode != 0:
         $('pipelineTitle').textContent = title;
         $('pipelineSubtitle').textContent = subtitle;
         $('pipelineSpinner').classList.remove('hidden');
-        $('pipelineBar').style.width = '6%';
+        setPipelineProgress(0);
         $('pipelineLog').innerHTML = '';
         for (let i = 1; i <= 4; i++) {
           const box = $(`step-${i}`);
@@ -1028,6 +1034,14 @@ if res.returncode != 0:
           d.className = 'text-[11px] text-rose-300 mt-1 step-desc';
         }
         d.textContent = desc;
+      }
+
+      function setPipelineProgress(pct) {
+        const clamped = Math.max(0, Math.min(100, Math.round(Number(pct) || 0)));
+        const bar = $('pipelineBar');
+        const label = $('pipelinePercent');
+        if (bar) bar.style.width = `${clamped}%`;
+        if (label) label.textContent = `${clamped}%`;
       }
 
       function appendLog(msg, color = 'text-slate-300') {
@@ -1092,7 +1106,10 @@ Return ONLY valid JSON array (no markdown fences) with exactly ${count} objects:
             const json = await res.json();
             const content = json.choices?.[0]?.message?.content || '';
             const match = content.match(/\[[\s\S]*\]/);
-            if (!match) throw new Error('Model did not return JSON array');
+            if (!match) {
+              appendLog(`Raw model reply: ${content.slice(0, 180).replace(/\n/g, ' ')}`, 'text-slate-400');
+              throw new Error('Model did not return a JSON array. Try another free model in API Vault.');
+            }
             const parsed = JSON.parse(match[0]);
             if (Array.isArray(parsed) && parsed.length > 0) {
               return parsed.slice(0, count).map((c, idx) => {
@@ -1133,6 +1150,7 @@ Return ONLY valid JSON array (no markdown fences) with exactly ${count} objects:
         try {
           // Step 1: Extract transcript + heatmap
           setStepState(1, 'active', 'Fetching transcript...');
+          setPipelineProgress(8);
           appendLog(`Calling ${modalBase}/extract-transcript`);
           const tRes = await fetch(`${modalBase}/extract-transcript`, {
             method: 'POST',
@@ -1146,8 +1164,12 @@ Return ONLY valid JSON array (no markdown fences) with exactly ${count} objects:
           }
           const meta = await tRes.json();
           setStepState(1, 'done', `${meta.transcript_count || 0} lines • ${meta.heatmap_spikes?.length || 0} spikes`);
-          $('pipelineBar').style.width = '28%';
+          setPipelineProgress(28);
           appendLog(`Loaded "${meta.title}" (${formatTime(meta.duration)})`, 'text-emerald-300');
+          if (!Number(meta.duration) && !(meta.segments && meta.segments.length)) {
+            appendLog('Note: This link returned 0:00 duration (likely a live stream). Use a finished VOD link for clipping.', 'text-amber-300');
+            throw new Error('This looks like a live stream (0:00 duration). Paste a finished VOD link to clip.');
+          }
 
           // Step 2: OpenRouter AI viral scoring
           setStepState(2, 'active', 'Scoring hooks via AI...');
@@ -1155,7 +1177,7 @@ Return ONLY valid JSON array (no markdown fences) with exactly ${count} objects:
             meta, state.clipCount, state.clipLength, state.abortController.signal
           );
           setStepState(2, 'done', `Found ${moments.length} viral hooks`);
-          $('pipelineBar').style.width = '50%';
+          setPipelineProgress(50);
           appendLog(`Selected ${moments.length} moments for vertical rendering`, 'text-emerald-300');
 
           // Step 3 & 4: Section download + FFmpeg render per clip
@@ -1206,7 +1228,7 @@ Return ONLY valid JSON array (no markdown fences) with exactly ${count} objects:
             });
 
             const pct = 50 + Math.round(((i + 1) / moments.length) * 50);
-            $('pipelineBar').style.width = `${pct}%`;
+            setPipelineProgress(pct);
             appendLog(`Finished #${i + 1} (${created[created.length - 1].sizeMb} MB MP4 ready)`, 'text-emerald-300');
           }
 
@@ -1246,13 +1268,13 @@ Return ONLY valid JSON array (no markdown fences) with exactly ${count} objects:
         resetPipelineUI('Running Sample Preview', 'Showing the 4-step workflow on a sample 4h 12m gaming stream (connect API Vault for real MP4s)');
 
         const steps = [
-          { delay: 450, fn: () => { setStepState(1, 'active', 'Reading transcript...'); appendLog('Fetching transcript & replay heatmap (0 MB video downloaded)...'); $('pipelineBar').style.width = '18%'; } },
-          { delay: 1100, fn: () => { setStepState(1, 'done', '4,820 lines • 9 spikes'); setStepState(2, 'active', 'OpenRouter scoring...'); appendLog('Sending compact transcript to openrouter/free for viral hook ranking...', 'text-indigo-300'); $('pipelineBar').style.width = '42%'; } },
-          { delay: 1850, fn: () => { setStepState(2, 'done', '5 viral hooks ranked'); setStepState(3, 'active', 'Slicing exact segments...'); appendLog('Running yt-dlp --download-sections (only ~14 MB per clip vs 6.2 GB VOD)...', 'text-cyan-300'); $('pipelineBar').style.width = '68%'; } },
-          { delay: 2600, fn: () => { setStepState(3, 'done', '5 slices (71 MB total)'); setStepState(4, 'active', `Rendering ${state.framing}...`); appendLog(`Applying 1080×1920 ${state.framing === 'split' ? 'Split-Screen' : 'Smart Center'} crop + ${state.captionStyle} captions...`); $('pipelineBar').style.width = '88%'; } },
+          { delay: 450, fn: () => { setStepState(1, 'active', 'Reading transcript...'); appendLog('Fetching transcript & replay heatmap (0 MB video downloaded)...'); setPipelineProgress(18); } },
+          { delay: 1100, fn: () => { setStepState(1, 'done', '4,820 lines • 9 spikes'); setStepState(2, 'active', 'OpenRouter scoring...'); appendLog('Sending compact transcript to openrouter/free for viral hook ranking...', 'text-indigo-300'); setPipelineProgress(42); } },
+          { delay: 1850, fn: () => { setStepState(2, 'done', '5 viral hooks ranked'); setStepState(3, 'active', 'Slicing exact segments...'); appendLog('Running yt-dlp --download-sections (only ~14 MB per clip vs 6.2 GB VOD)...', 'text-cyan-300'); setPipelineProgress(68); } },
+          { delay: 2600, fn: () => { setStepState(3, 'done', '5 slices (71 MB total)'); setStepState(4, 'active', `Rendering ${state.framing}...`); appendLog(`Applying 1080×1920 ${state.framing === 'split' ? 'Split-Screen' : 'Smart Center'} crop + ${state.captionStyle} captions...`); setPipelineProgress(88); } },
           { delay: 3300, fn: () => {
             setStepState(4, 'done', 'Sample clips ready!');
-            $('pipelineBar').style.width = '100%';
+            setPipelineProgress(100);
             $('pipelineSpinner').classList.add('hidden');
             $('pipelineTitle').textContent = 'Sample Preview Complete';
             $('pipelineSubtitle').textContent = 'Add your OpenRouter key & Modal URL in API Vault to render real MP4 Shorts.';
@@ -1614,7 +1636,7 @@ Return ONLY valid JSON array (no markdown fences) with exactly ${count} objects:
       try { updateVaultStatusUI(); } catch (e) {}
       const ready = $('jsReadyBadge');
       if (ready) {
-        ready.textContent = '• App Ready (v2.2)';
+        ready.textContent = '• App Ready (v2.3)';
         ready.className = 'ml-2 text-emerald-400 font-medium';
       }
     })();
