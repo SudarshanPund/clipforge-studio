@@ -253,7 +253,7 @@
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-3.5 h-3.5 shrink-0"><path d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z"/></svg> Studio
           </button>
           <button type="button" data-nav="library" class="nav-tab-m py-2 rounded-xl text-xs font-medium bg-white/[0.03] text-slate-300 border border-white/[0.06] flex items-center justify-center gap-1">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-3.5 h-3.5 shrink-0"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M7 3v18M3 7.5h4M3 12h18M3 16.5h4M17 3v18M17 7.5h4M17 16.5h4"/></svg> Clips
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-3.5 h-3.5 shrink-0"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M7 3v18M3 7.5h4M3 12h18M3 16.5h4M17 3v18M17 7.5h4M17 16.5h4"/></svg> Clips <span id="navClipBadgeMobile" class="ml-0.5 text-[10px] px-1.5 py-0.2 rounded-full bg-indigo-500/30 text-indigo-200 hidden">0</span>
           </button>
           <button type="button" data-nav="guide" class="nav-tab-m py-2 rounded-xl text-xs font-medium bg-white/[0.03] text-slate-300 border border-white/[0.06] flex items-center justify-center gap-1">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-3.5 h-3.5 shrink-0"><path d="M12 7v14"/><path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z"/></svg> Guide
@@ -384,15 +384,11 @@
               <button id="cancelRunBtn" type="button" class="px-2.5 py-1 rounded-lg text-xs font-medium text-rose-300 bg-rose-500/10 border border-rose-500/25 hover:bg-rose-500/20 transition shrink-0">Stop</button>
             </div>
 
-            <!-- Overall Progress Bar + Percentage -->
-            <div class="mb-4">
-              <div class="flex items-center justify-between text-[11px] font-medium mb-1.5">
-                <span class="text-slate-400">Overall Progress</span>
-                <span id="pipelinePercent" class="font-mono font-semibold text-cyan-300">0%</span>
-              </div>
-              <div class="h-2.5 rounded-full bg-white/[0.07] overflow-hidden">
-                <div id="pipelineBar" class="h-full rounded-full bg-gradient-to-r from-indigo-500 via-violet-400 to-cyan-400 transition-all duration-500" style="width: 0%;"></div>
-              </div>
+            <!-- Overall Progress Bar (Centered 0%-100% Counter) -->
+            <div class="relative h-6 rounded-full bg-white/[0.08] border border-white/10 overflow-hidden mb-4">
+              <div id="pipelineBar" class="h-full rounded-full bg-gradient-to-r from-indigo-500 via-violet-400 to-cyan-400 transition-all duration-500" style="width: 0%;"></div>
+              <div id="pipelinePercent" class="absolute inset-0 flex items-center justify-center font-mono text-xs font-bold text-white drop-shadow-[0_1px_3px_rgba(0,0,0,0.9)]">0%</div>
+            </div>
             </div>
 
             <!-- 4-Step Grid -->
@@ -424,7 +420,7 @@
             </div>
 
             <!-- Live Status Log -->
-            <div class="rounded-xl bg-obsidian/90 border border-white/10 p-4 min-h-[220px] max-h-[420px] sm:max-h-[480px] overflow-y-auto font-mono text-xs leading-relaxed text-slate-300 space-y-1.5" id="pipelineLog"></div>
+            <div class="rounded-xl bg-obsidian/90 border border-white/15 p-4 h-[360px] sm:h-[420px] overflow-y-auto font-mono text-xs leading-relaxed text-slate-200 space-y-1.5" id="pipelineLog"></div>
           </div>
 
           <!-- Architecture Metrics Strip -->
@@ -764,6 +760,38 @@ if res.returncode != 0:
       };
 
       const $ = (id) => document.getElementById(id);
+      let wakeLockSentinel = null;
+      const LOG_CACHE_KEY = 'clipforge_last_pipeline_v25';
+
+      async function acquireWakeLock() {
+        try {
+          if ('wakeLock' in navigator && !wakeLockSentinel) {
+            wakeLockSentinel = await navigator.wakeLock.request('screen');
+            wakeLockSentinel.addEventListener('release', () => { wakeLockSentinel = null; });
+          }
+        } catch (e) {}
+      }
+
+      async function releaseWakeLock() {
+        try {
+          if (wakeLockSentinel) {
+            await wakeLockSentinel.release();
+            wakeLockSentinel = null;
+          }
+        } catch (e) {}
+      }
+
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'visible' && state.running) {
+          acquireWakeLock();
+        }
+      });
+
+      function saveLastLog(title, subtitle, pct, lines) {
+        try {
+          localStorage.setItem(LOG_CACHE_KEY, JSON.stringify({ title, subtitle, pct, lines: lines.slice(-60), ts: Date.now() }));
+        } catch (e) {}
+      }
 
       function loadStorage() {
         try {
@@ -871,13 +899,16 @@ if res.returncode != 0:
       }
 
       function updateClipBadge() {
-        const badge = $('navClipBadge');
-        if (state.clips.length > 0) {
-          badge.textContent = String(state.clips.length);
-          badge.classList.remove('hidden');
-        } else {
-          badge.classList.add('hidden');
-        }
+        ['navClipBadge', 'navClipBadgeMobile'].forEach((id) => {
+          const badge = $(id);
+          if (!badge) return;
+          if (state.clips.length > 0) {
+            badge.textContent = String(state.clips.length);
+            badge.classList.remove('hidden');
+          } else {
+            badge.classList.add('hidden');
+          }
+        });
       }
 
       function switchView(viewName) {
@@ -1052,6 +1083,11 @@ if res.returncode != 0:
         row.textContent = `[${ts}] ${msg}`;
         log.appendChild(row);
         log.scrollTop = log.scrollHeight;
+        try {
+          const allLines = Array.from(log.children).map((c) => c.textContent);
+          const pctVal = parseInt(($('pipelinePercent') && $('pipelinePercent').textContent) || '0', 10) || 0;
+          saveLastLog($('pipelineTitle').textContent, $('pipelineSubtitle').textContent, pctVal, allLines);
+        } catch (e) {}
       }
 
       // OpenRouter viral moment extraction
@@ -1145,6 +1181,7 @@ Return ONLY valid JSON array (no markdown fences) with exactly ${count} objects:
         state.running = true;
         state.abortController = new AbortController();
         $('generateBtn').disabled = true;
+        acquireWakeLock();
         resetPipelineUI('Running Live BYOK Pipeline', 'Connecting to your Modal backend...');
 
         try {
@@ -1180,67 +1217,97 @@ Return ONLY valid JSON array (no markdown fences) with exactly ${count} objects:
           setPipelineProgress(50);
           appendLog(`Selected ${moments.length} moments for vertical rendering`, 'text-emerald-300');
 
-          // Step 3 & 4: Section download + FFmpeg render per clip
+          // Step 3 & 4: Section download + FFmpeg render per clip (with 1 auto-retry & real-time saving)
           const created = [];
+          let failedCount = 0;
           for (let i = 0; i < moments.length; i++) {
             const m = moments[i];
             setStepState(3, 'active', `Clip ${i + 1}/${moments.length} slice...`);
             setStepState(4, 'active', `Encoding 9:16 (${state.framing})...`);
             appendLog(`Rendering #${i + 1}: "${m.title}" [${formatTime(m.start_time)}–${formatTime(m.end_time)}]`);
 
-            const rRes = await fetch(`${modalBase}/render-clip`, {
-              method: 'POST',
-              signal: state.abortController.signal,
-              headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify({
-                url,
-                start_time: m.start_time,
-                end_time: m.end_time,
-                framing: state.framing,
-                caption_style: state.captionStyle,
-                title: m.title,
-                segments: meta.segments || [],
-              }),
-            });
-            if (!rRes.ok) {
-              const errTxt = await rRes.text();
-              throw new Error(`Render failed on clip #${i + 1}: ${errTxt.slice(0, 140)}`);
+            let clipDone = false;
+            let lastClipErr = null;
+            for (let attempt = 1; attempt <= 2 && !clipDone; attempt++) {
+              try {
+                if (attempt > 1) {
+                  appendLog(`Retrying clip #${i + 1} (attempt ${attempt}/2)...`, 'text-amber-300');
+                  await new Promise((r) => setTimeout(r, 1500));
+                }
+                const rRes = await fetch(`${modalBase}/render-clip`, {
+                  method: 'POST',
+                  signal: state.abortController.signal,
+                  headers: { 'Content-Type': 'application/json' },
+                  body: JSON.stringify({
+                    url,
+                    start_time: m.start_time,
+                    end_time: m.end_time,
+                    framing: state.framing,
+                    caption_style: state.captionStyle,
+                    title: m.title,
+                    segments: meta.segments || [],
+                  }),
+                });
+                if (!rRes.ok) {
+                  const errTxt = await rRes.text();
+                  throw new Error(`Render failed on clip #${i + 1}: ${errTxt.slice(0, 180)}`);
+                }
+                const blob = await rRes.blob();
+                const blobUrl = URL.createObjectURL(blob);
+                const newClip = {
+                  id: `clip_${Date.now()}_${i}`,
+                  title: m.title,
+                  start_time: m.start_time,
+                  end_time: m.end_time,
+                  duration: m.end_time - m.start_time,
+                  score: m.score,
+                  reason: m.reason,
+                  hook_caption: m.hook_caption,
+                  framing: state.framing,
+                  captionStyle: state.captionStyle,
+                  sourceTitle: meta.title,
+                  sourceUploader: meta.uploader,
+                  blobUrl,
+                  sizeMb: (blob.size / (1024 * 1024)).toFixed(1),
+                  isDemo: false,
+                  createdAt: Date.now(),
+                };
+                created.push(newClip);
+                // Immediately save & display each finished clip so none are ever lost!
+                state.clips = [newClip, ...state.clips];
+                updateClipBadge();
+                renderStudioResults(created, meta.title, formatTime(meta.duration), false);
+                renderLibrary();
+                appendLog(`Finished #${i + 1} (${newClip.sizeMb} MB MP4 ready — added to Clips now!)`, 'text-emerald-300');
+                toast(`Clip #${i + 1} ready in Clips!`, 'success');
+                clipDone = true;
+              } catch (clipErr) {
+                if (clipErr.name === 'AbortError') throw clipErr;
+                lastClipErr = clipErr;
+              }
             }
-            const blob = await rRes.blob();
-            const blobUrl = URL.createObjectURL(blob);
-            created.push({
-              id: `clip_${Date.now()}_${i}`,
-              title: m.title,
-              start_time: m.start_time,
-              end_time: m.end_time,
-              duration: m.end_time - m.start_time,
-              score: m.score,
-              reason: m.reason,
-              hook_caption: m.hook_caption,
-              framing: state.framing,
-              captionStyle: state.captionStyle,
-              sourceTitle: meta.title,
-              sourceUploader: meta.uploader,
-              blobUrl,
-              sizeMb: (blob.size / (1024 * 1024)).toFixed(1),
-              isDemo: false,
-              createdAt: Date.now(),
-            });
+
+            if (!clipDone) {
+              failedCount++;
+              appendLog(`Skipped clip #${i + 1}: ${lastClipErr ? lastClipErr.message : 'Unknown error'}`, 'text-rose-400');
+            }
 
             const pct = 50 + Math.round(((i + 1) / moments.length) * 50);
             setPipelineProgress(pct);
-            appendLog(`Finished #${i + 1} (${created[created.length - 1].sizeMb} MB MP4 ready)`, 'text-emerald-300');
           }
 
-          setStepState(3, 'done', `${created.length} slices fetched`);
+          if (created.length === 0) {
+            throw new Error('All clip renders failed. Check the log above for details.');
+          }
+          setStepState(3, 'done', `${created.length}/${moments.length} slices fetched${failedCount ? ` (${failedCount} skipped)` : ''}`);
           setStepState(4, 'done', 'All Shorts ready!');
           $('pipelineSpinner').classList.add('hidden');
           $('pipelineTitle').textContent = 'All Viral Shorts Ready!';
           $('pipelineSubtitle').textContent = `${created.length} MP4 clips rendered on your Modal backend`;
 
-          state.clips = [...created, ...state.clips];
           updateClipBadge();
           renderStudioResults(created, meta.title, formatTime(meta.duration), false);
+          renderLibrary();
           toast(`Generated ${created.length} viral Shorts!`, 'success');
         } catch (err) {
           if (err.name === 'AbortError') {
@@ -1257,6 +1324,7 @@ Return ONLY valid JSON array (no markdown fences) with exactly ${count} objects:
           state.running = false;
           state.abortController = null;
           $('generateBtn').disabled = false;
+          releaseWakeLock();
         }
       }
 
@@ -1636,7 +1704,7 @@ Return ONLY valid JSON array (no markdown fences) with exactly ${count} objects:
       try { updateVaultStatusUI(); } catch (e) {}
       const ready = $('jsReadyBadge');
       if (ready) {
-        ready.textContent = '• App Ready (v2.3)';
+        ready.textContent = '• App Ready (v2.5)';
         ready.className = 'ml-2 text-emerald-400 font-medium';
       }
     })();
