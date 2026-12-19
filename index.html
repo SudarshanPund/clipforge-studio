@@ -1,0 +1,1593 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ClipForge Studio — Automated BYOK AI Shorts Generator</title>
+  <meta name="description" content="Turn 3-5 hour YouTube, Twitch, and Kick streams into viral 9:16 Shorts automatically using 100% free BYOK OpenRouter AI and Modal serverless FFmpeg. No full-video downloads." />
+  <meta name="keywords" content="AI video clipper, YouTube Shorts generator, Twitch VOD clipper, BYOK AI clipper, OpenRouter, Modal FFmpeg, free OpusClip alternative" />
+  <meta name="robots" content="index, follow" />
+  <link rel="canonical" href="https://sudarshanpund.github.io/clipforge-studio/" />
+  <!-- Google Search Console: replace content value with your verification code -->
+  <!-- <meta name="google-site-verification" content="YOUR_VERIFICATION_CODE" /> -->
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://sudarshanpund.github.io/clipforge-studio/" />
+  <meta property="og:title" content="ClipForge Studio — Automated BYOK AI Shorts Generator" />
+  <meta property="og:description" content="Paste a YouTube, Twitch, or Kick link and auto-generate viral 9:16 Shorts with captions using your own free OpenRouter & Modal keys." />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="ClipForge Studio — Automated BYOK AI Shorts Generator" />
+  <meta name="twitter:description" content="100% automatic BYOK AI clipping studio for Shorts, Reels, and TikTok." />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    "name": "ClipForge Studio",
+    "applicationCategory": "MultimediaApplication",
+    "operatingSystem": "Web",
+    "description": "100% automatic BYOK AI video clipper that turns long YouTube, Twitch, and Kick streams into viral 9:16 Shorts.",
+    "offers": {
+      "@type": "Offer",
+      "price": "0",
+      "priceCurrency": "USD"
+    }
+  }
+  </script>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            display: ['Space Grotesk', 'Inter', 'sans-serif'],
+          },
+          colors: {
+            obsidian: '#05070e',
+            panel: '#0c1120',
+            surface: '#11182c',
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    :root {
+      color-scheme: dark;
+    }
+    body {
+      background-color: #05070e;
+      color: #f1f5f9;
+      font-family: 'Inter', system-ui, sans-serif;
+      overflow-x: hidden;
+    }
+    .font-display { font-family: 'Space Grotesk', 'Inter', sans-serif; }
+
+    /* Ambient aurora glow */
+    .aurora-bg {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      overflow: hidden;
+    }
+    .aurora-orb {
+      position: absolute;
+      border-radius: 9999px;
+      filter: blur(110px);
+      opacity: 0.28;
+      animation: floatOrb 18s ease-in-out infinite alternate;
+    }
+    .aurora-1 {
+      width: 560px; height: 560px;
+      background: radial-gradient(circle, #4f46e5, transparent 70%);
+      top: -160px; left: -120px;
+    }
+    .aurora-2 {
+      width: 480px; height: 480px;
+      background: radial-gradient(circle, #06b6d4, transparent 70%);
+      top: 18%; right: -140px;
+      animation-delay: -6s;
+    }
+    .aurora-3 {
+      width: 520px; height: 520px;
+      background: radial-gradient(circle, #9333ea, transparent 70%);
+      bottom: -200px; left: 28%;
+      opacity: 0.18;
+      animation-delay: -11s;
+    }
+    @keyframes floatOrb {
+      0% { transform: translate(0, 0) scale(1); }
+      100% { transform: translate(35px, 28px) scale(1.08); }
+    }
+
+    /* Subtle grid overlay */
+    .grid-mesh {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      background-image:
+        linear-gradient(to right, rgba(148,163,184,0.04) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(148,163,184,0.04) 1px, transparent 1px);
+      background-size: 48px 48px;
+      mask-image: radial-gradient(ellipse at 50% 15%, black 35%, transparent 80%);
+    }
+
+    .glass {
+      background: rgba(12, 17, 32, 0.72);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    .glass-strong {
+      background: rgba(15, 23, 42, 0.88);
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
+      border: 1px solid rgba(255, 255, 255, 0.11);
+    }
+    .url-shell:focus-within {
+      border-color: rgba(99, 102, 241, 0.65);
+      box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.16), 0 18px 45px -12px rgba(79, 70, 229, 0.35);
+    }
+    .btn-primary {
+      background: linear-gradient(135deg, #4f46e5 0%, #6366f1 45%, #06b6d4 100%);
+      background-size: 160% 160%;
+      transition: transform 0.15s ease, box-shadow 0.2s ease, background-position 0.3s ease;
+    }
+    .btn-primary:hover {
+      background-position: 100% 50%;
+      box-shadow: 0 10px 28px -6px rgba(99, 102, 241, 0.55);
+      transform: translateY(-1px);
+    }
+    .btn-primary:active {
+      transform: translateY(0);
+    }
+    .btn-primary:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+      transform: none;
+    }
+    .pill-active {
+      background: rgba(99, 102, 241, 0.2);
+      border-color: rgba(129, 140, 248, 0.65);
+      color: #e0e7ff;
+      box-shadow: 0 0 16px -4px rgba(99, 102, 241, 0.5);
+    }
+    @keyframes pulseBar {
+      0%, 100% { opacity: 0.65; }
+      50% { opacity: 1; }
+    }
+    .animate-pulse-bar {
+      animation: pulseBar 1.8s ease-in-out infinite;
+    }
+    @keyframes captionPop {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.06); }
+    }
+    .caption-pop-preview {
+      animation: captionPop 2.2s ease-in-out infinite;
+    }
+    .view-panel { display: none; }
+    .view-panel.active { display: block; animation: fadeIn 0.22s ease; }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    /* Custom scrollbar */
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: #05070e; }
+    ::-webkit-scrollbar-thumb { background: #1e293b; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #334155; }
+  </style>
+</head>
+<body class="min-h-screen antialiased selection:bg-indigo-500/30 selection:text-indigo-200">
+  <!-- Ambient Background -->
+  <div class="aurora-bg" aria-hidden="true">
+    <div class="aurora-orb aurora-1"></div>
+    <div class="aurora-orb aurora-2"></div>
+    <div class="aurora-orb aurora-3"></div>
+  </div>
+  <div class="grid-mesh" aria-hidden="true"></div>
+
+  <!-- Toast Container -->
+  <div id="toastStack" class="fixed bottom-4 right-4 z-[80] flex flex-col gap-2 max-w-xs w-full pointer-events-none px-2"></div>
+
+  <!-- App Shell -->
+  <div class="relative z-10 min-h-screen flex flex-col">
+    <!-- Top Navbar -->
+    <header class="sticky top-0 z-40 border-b border-white/[0.06] bg-obsidian/75 backdrop-blur-xl">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+        <button id="brandBtn" type="button" class="flex items-center gap-2.5 shrink-0 focus:outline-none">
+          <div class="w-9 h-9 rounded-xl btn-primary flex items-center justify-center shadow-lg shadow-indigo-500/25">
+            <i data-lucide="scissors" class="w-4.5 h-4.5 text-white"></i>
+          </div>
+          <div class="text-left leading-tight">
+            <span class="font-display font-bold text-base sm:text-lg tracking-tight text-white">ClipForge</span>
+            <span class="hidden sm:inline-block ml-1.5 text-[10px] font-semibold uppercase tracking-wider px-1.5 py-0.5 rounded bg-indigo-500/20 text-indigo-300 border border-indigo-400/30">BYOK</span>
+          </div>
+        </button>
+
+        <!-- Nav Tabs -->
+        <nav class="hidden md:flex items-center gap-1 p-1 rounded-xl bg-white/[0.03] border border-white/[0.06]" aria-label="Main navigation">
+          <button type="button" data-nav="studio" class="nav-tab px-3.5 py-1.5 rounded-lg text-sm font-medium text-white bg-white/10 transition flex items-center gap-1.5">
+            <i data-lucide="sparkles" class="w-3.5 h-3.5"></i> Studio
+          </button>
+          <button type="button" data-nav="library" class="nav-tab px-3.5 py-1.5 rounded-lg text-sm font-medium text-slate-400 hover:text-white transition flex items-center gap-1.5">
+            <i data-lucide="film" class="w-3.5 h-3.5"></i> Clips <span id="navClipBadge" class="ml-0.5 text-[11px] px-1.5 py-0.2 rounded-full bg-indigo-500/20 text-indigo-300 hidden">0</span>
+          </button>
+          <button type="button" data-nav="guide" class="nav-tab px-3.5 py-1.5 rounded-lg text-sm font-medium text-slate-400 hover:text-white transition flex items-center gap-1.5">
+            <i data-lucide="book-open" class="w-3.5 h-3.5"></i> Setup Guide
+          </button>
+        </nav>
+
+        <!-- Right Actions -->
+        <div class="flex items-center gap-2">
+          <button id="openVaultBtn" type="button" class="flex items-center gap-2 px-3 py-1.5 sm:px-3.5 sm:py-2 rounded-xl text-xs sm:text-sm font-medium glass hover:border-indigo-400/40 transition">
+            <span id="vaultDot" class="w-2 h-2 rounded-full bg-amber-400"></span>
+            <span id="vaultStatusLabel" class="hidden sm:inline text-slate-200">API Vault</span>
+            <i data-lucide="key-round" class="w-3.5 h-3.5 text-slate-300 sm:hidden"></i>
+          </button>
+          <button id="mobileMenuBtn" type="button" class="md:hidden p-2 rounded-xl glass text-slate-300" aria-label="Toggle menu">
+            <i data-lucide="menu" class="w-4 h-4"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- Mobile Dropdown Nav -->
+      <div id="mobileNav" class="hidden md:hidden px-4 pb-3 border-t border-white/[0.06] bg-obsidian/95">
+        <div class="grid grid-cols-3 gap-2 pt-3">
+          <button type="button" data-nav="studio" class="nav-tab-m py-2 rounded-xl text-xs font-medium bg-indigo-500/20 text-indigo-200 border border-indigo-400/30 flex items-center justify-center gap-1">
+            <i data-lucide="sparkles" class="w-3.5 h-3.5"></i> Studio
+          </button>
+          <button type="button" data-nav="library" class="nav-tab-m py-2 rounded-xl text-xs font-medium bg-white/[0.03] text-slate-300 border border-white/[0.06] flex items-center justify-center gap-1">
+            <i data-lucide="film" class="w-3.5 h-3.5"></i> Clips
+          </button>
+          <button type="button" data-nav="guide" class="nav-tab-m py-2 rounded-xl text-xs font-medium bg-white/[0.03] text-slate-300 border border-white/[0.06] flex items-center justify-center gap-1">
+            <i data-lucide="book-open" class="w-3.5 h-3.5"></i> Guide
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-8 sm:py-12">
+
+      <!-- ==================== STUDIO VIEW ==================== -->
+      <section id="view-studio" class="view-panel active">
+        <!-- Hero -->
+        <div class="max-w-3xl mx-auto text-center mb-8 sm:mb-10">
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-medium bg-indigo-500/10 border border-indigo-400/25 text-indigo-300 mb-5">
+            <span class="w-1.5 h-1.5 rounded-full bg-cyan-400 animate-pulse"></span>
+            100% Automatic &bull; Pure BYOK &bull; Zero Full-Stream Downloads
+          </div>
+          <h1 class="font-display font-bold text-3xl sm:text-5xl lg:text-6xl tracking-tight text-white leading-[1.08] mb-4">
+            Turn Long Streams Into
+            <span class="bg-gradient-to-r from-indigo-400 via-violet-300 to-cyan-300 bg-clip-text text-transparent">Viral Shorts</span>
+          </h1>
+          <p class="text-sm sm:text-base text-slate-400 max-w-xl mx-auto leading-relaxed">
+            Paste a 5-hour YouTube, Twitch, or Kick link. ClipForge reads only the transcript and replay spikes, picks the strongest hooks with OpenRouter, slices exact segments on your Modal backend, and renders ready-to-post 9:16 Shorts.
+          </p>
+        </div>
+
+        <!-- Primary URL Input Console -->
+        <div class="max-w-4xl mx-auto">
+          <form id="clipForm" class="glass-strong rounded-2xl sm:rounded-3xl p-3 sm:p-4 shadow-2xl shadow-black/50">
+            <div class="url-shell flex flex-col sm:flex-row items-stretch sm:items-center gap-2 rounded-2xl bg-obsidian/80 border border-white/10 p-1.5 sm:p-2 transition-all">
+              <div class="flex items-center gap-2.5 flex-1 px-2.5 py-2 sm:py-1.5 min-w-0">
+                <div id="platformIconWrap" class="w-8 h-8 rounded-lg bg-red-500/15 border border-red-500/30 flex items-center justify-center shrink-0">
+                  <i data-lucide="play" class="w-4 h-4 text-red-400 fill-red-400"></i>
+                </div>
+                <input
+                  id="videoUrlInput"
+                  type="url"
+                  inputmode="url"
+                  placeholder="Paste a YouTube, Twitch, or Kick link..."
+                  class="w-full bg-transparent text-sm sm:text-base text-white placeholder-slate-500 focus:outline-none min-w-0"
+                  autocomplete="off"
+                />
+                <button id="pasteUrlBtn" type="button" title="Paste link" class="hidden sm:flex items-center gap-1 px-2 py-1 rounded-lg text-[11px] font-medium text-slate-400 hover:text-white hover:bg-white/10 transition shrink-0">
+                  <i data-lucide="clipboard-paste" class="w-3.5 h-3.5"></i> Paste
+                </button>
+              </div>
+              <button id="generateBtn" type="submit" class="btn-primary px-5 sm:px-6 py-3 rounded-xl text-sm font-semibold text-white flex items-center justify-center gap-2 shrink-0">
+                <i data-lucide="wand-2" class="w-4 h-4"></i>
+                <span>Generate Shorts</span>
+              </button>
+            </div>
+
+            <!-- Auto Preset Bar -->
+            <div class="mt-3.5 pt-3.5 border-t border-white/[0.06] grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-left">
+              <!-- Framing -->
+              <div>
+                <label class="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-1.5">Framing Mode</label>
+                <div class="grid grid-cols-2 gap-1.5" role="group" aria-label="Framing mode">
+                  <button type="button" data-framing="smart" class="opt-framing pill-active px-2 py-1.5 rounded-lg text-xs font-medium border border-white/10 bg-white/[0.03] text-slate-300 transition truncate">Smart 9:16</button>
+                  <button type="button" data-framing="split" class="opt-framing px-2 py-1.5 rounded-lg text-xs font-medium border border-white/10 bg-white/[0.03] text-slate-300 hover:text-white transition truncate">Split Gaming</button>
+                </div>
+              </div>
+
+              <!-- Captions -->
+              <div>
+                <label class="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-1.5">Auto Captions</label>
+                <select id="captionStyleSelect" class="w-full px-3 py-1.5 rounded-lg text-xs font-medium bg-white/[0.04] border border-white/10 text-slate-200 focus:outline-none focus:border-indigo-400">
+                  <option value="karaoke" class="bg-slate-900">Word-Pop Karaoke</option>
+                  <option value="pill" class="bg-slate-900">Clean Pill Box</option>
+                  <option value="minimal" class="bg-slate-900">Minimal Subtitles</option>
+                  <option value="none" class="bg-slate-900">No Captions</option>
+                </select>
+              </div>
+
+              <!-- Clips Count -->
+              <div>
+                <label class="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-1.5">Shorts Count</label>
+                <div class="grid grid-cols-3 gap-1.5" role="group" aria-label="Clip count">
+                  <button type="button" data-count="3" class="opt-count px-2 py-1.5 rounded-lg text-xs font-medium border border-white/10 bg-white/[0.03] text-slate-300 transition">3</button>
+                  <button type="button" data-count="5" class="opt-count pill-active px-2 py-1.5 rounded-lg text-xs font-medium border border-white/10 bg-white/[0.03] text-slate-300 transition">5</button>
+                  <button type="button" data-count="8" class="opt-count px-2 py-1.5 rounded-lg text-xs font-medium border border-white/10 bg-white/[0.03] text-slate-300 transition">8</button>
+                </div>
+              </div>
+
+              <!-- Target Length -->
+              <div>
+                <label class="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-1.5">Clip Length</label>
+                <div class="grid grid-cols-3 gap-1.5" role="group" aria-label="Clip length">
+                  <button type="button" data-length="30" class="opt-length px-2 py-1.5 rounded-lg text-xs font-medium border border-white/10 bg-white/[0.03] text-slate-300 transition">30s</button>
+                  <button type="button" data-length="45" class="opt-length pill-active px-2 py-1.5 rounded-lg text-xs font-medium border border-white/10 bg-white/[0.03] text-slate-300 transition">45s</button>
+                  <button type="button" data-length="60" class="opt-length px-2 py-1.5 rounded-lg text-xs font-medium border border-white/10 bg-white/[0.03] text-slate-300 transition">60s</button>
+                </div>
+              </div>
+            </div>
+          </form>
+
+          <!-- Supported Platforms + Demo Trigger -->
+          <div class="mt-4 flex flex-wrap items-center justify-between gap-3 px-1">
+            <div class="flex flex-wrap items-center gap-2 text-xs text-slate-500">
+              <span>Works with:</span>
+              <span class="px-2 py-0.5 rounded-md bg-white/[0.04] border border-white/[0.06] text-slate-300">YouTube</span>
+              <span class="px-2 py-0.5 rounded-md bg-white/[0.04] border border-white/[0.06] text-slate-300">Twitch VOD</span>
+              <span class="px-2 py-0.5 rounded-md bg-white/[0.04] border border-white/[0.06] text-slate-300">Kick</span>
+              <span class="px-2 py-0.5 rounded-md bg-white/[0.04] border border-white/[0.06] text-slate-300">Shorts-ready 1080×1920</span>
+            </div>
+            <div class="flex items-center gap-2">
+              <button id="runDemoBtn" type="button" class="text-xs font-medium text-cyan-300 hover:text-cyan-200 flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-cyan-500/10 border border-cyan-400/25 transition">
+                <i data-lucide="play-circle" class="w-3.5 h-3.5"></i> Try Sample Run
+              </button>
+              <button type="button" data-nav="guide" class="text-xs font-medium text-indigo-300 hover:text-indigo-200 flex items-center gap-1 px-2.5 py-1.5 rounded-lg hover:bg-white/[0.04] transition">
+                <i data-lucide="arrow-up-right" class="w-3.5 h-3.5"></i> Free \$30 Modal Setup
+              </button>
+            </div>
+          </div>
+
+          <!-- Active Pipeline Progress Tracker -->
+          <div id="pipelineCard" class="hidden mt-6 glass-strong rounded-2xl p-5 border-indigo-500/30">
+            <div class="flex items-start justify-between gap-3 mb-4">
+              <div>
+                <div class="flex items-center gap-2">
+                  <span id="pipelineSpinner" class="w-2.5 h-2.5 rounded-full bg-indigo-400 animate-ping"></span>
+                  <h2 id="pipelineTitle" class="font-display font-semibold text-base text-white">Running Automated Pipeline...</h2>
+                </div>
+                <p id="pipelineSubtitle" class="text-xs text-slate-400 mt-1">Scanning metadata without downloading the full video</p>
+              </div>
+              <button id="cancelRunBtn" type="button" class="px-2.5 py-1 rounded-lg text-xs font-medium text-rose-300 bg-rose-500/10 border border-rose-500/25 hover:bg-rose-500/20 transition shrink-0">Stop</button>
+            </div>
+
+            <!-- Overall Progress Bar -->
+            <div class="h-2 rounded-full bg-white/[0.06] overflow-hidden mb-4">
+              <div id="pipelineBar" class="h-full rounded-full bg-gradient-to-r from-indigo-500 via-violet-400 to-cyan-400 transition-all duration-500" style="width: 8%;"></div>
+            </div>
+
+            <!-- 4-Step Grid -->
+            <div class="grid grid-cols-2 lg:grid-cols-4 gap-2.5 mb-4">
+              <div id="step-1" class="step-box p-3 rounded-xl border border-white/[0.06] bg-white/[0.02]">
+                <div class="flex items-center gap-2 text-xs font-semibold text-slate-300">
+                  <i data-lucide="file-text" class="w-3.5 h-3.5 text-slate-500 step-icon"></i> 1. Transcript
+                </div>
+                <p class="text-[11px] text-slate-500 mt-1 step-desc">Waiting...</p>
+              </div>
+              <div id="step-2" class="step-box p-3 rounded-xl border border-white/[0.06] bg-white/[0.02]">
+                <div class="flex items-center gap-2 text-xs font-semibold text-slate-300">
+                  <i data-lucide="brain" class="w-3.5 h-3.5 text-slate-500 step-icon"></i> 2. AI Hooks
+                </div>
+                <p class="text-[11px] text-slate-500 mt-1 step-desc">Waiting...</p>
+              </div>
+              <div id="step-3" class="step-box p-3 rounded-xl border border-white/[0.06] bg-white/[0.02]">
+                <div class="flex items-center gap-2 text-xs font-semibold text-slate-300">
+                  <i data-lucide="download" class="w-3.5 h-3.5 text-slate-500 step-icon"></i> 3. Slice Fetch
+                </div>
+                <p class="text-[11px] text-slate-500 mt-1 step-desc">Waiting...</p>
+              </div>
+              <div id="step-4" class="step-box p-3 rounded-xl border border-white/[0.06] bg-white/[0.02]">
+                <div class="flex items-center gap-2 text-xs font-semibold text-slate-300">
+                  <i data-lucide="clapperboard" class="w-3.5 h-3.5 text-slate-500 step-icon"></i> 4. 9:16 Render
+                </div>
+                <p class="text-[11px] text-slate-500 mt-1 step-desc">Waiting...</p>
+              </div>
+            </div>
+
+            <!-- Live Status Log -->
+            <div class="rounded-xl bg-obsidian/90 border border-white/[0.06] p-3 max-h-36 overflow-y-auto font-mono text-[11px] leading-relaxed text-slate-300 space-y-1" id="pipelineLog"></div>
+          </div>
+
+          <!-- Architecture Metrics Strip -->
+          <div class="mt-8 grid grid-cols-2 lg:grid-cols-4 gap-3">
+            <div class="glass rounded-2xl p-4">
+              <div class="flex items-center gap-2 text-indigo-300 text-xs font-semibold mb-1">
+                <i data-lucide="zap" class="w-3.5 h-3.5"></i> Data Saved
+              </div>
+              <div class="font-display text-xl font-bold text-white">~99%</div>
+              <p class="text-[11px] text-slate-400 mt-0.5">Fetches 15 MB slices instead of 5 GB streams</p>
+            </div>
+            <div class="glass rounded-2xl p-4">
+              <div class="flex items-center gap-2 text-cyan-300 text-xs font-semibold mb-1">
+                <i data-lucide="cpu" class="w-3.5 h-3.5"></i> Live AI Models
+              </div>
+              <div id="statModelCount" class="font-display text-xl font-bold text-white">OpenRouter</div>
+              <p class="text-[11px] text-slate-400 mt-0.5">Auto-fetches all free models + 429 fallback</p>
+            </div>
+            <div class="glass rounded-2xl p-4">
+              <div class="flex items-center gap-2 text-emerald-300 text-xs font-semibold mb-1">
+                <i data-lucide="shield-check" class="w-3.5 h-3.5"></i> Monthly Cap
+              </div>
+              <div class="font-display text-xl font-bold text-white">\$28 / \$0</div>
+              <p class="text-[11px] text-slate-400 mt-0.5">Modal budget cap blocks surprise bills</p>
+            </div>
+            <div class="glass rounded-2xl p-4">
+              <div class="flex items-center gap-2 text-violet-300 text-xs font-semibold mb-1">
+                <i data-lucide="lock" class="w-3.5 h-3.5"></i> Key Storage
+              </div>
+              <div class="font-display text-xl font-bold text-white">Local Only</div>
+              <p class="text-[11px] text-slate-400 mt-0.5">Stored only in your browser localStorage</p>
+            </div>
+          </div>
+
+          <!-- Latest Output Section -->
+          <div id="studioResultsSection" class="mt-10 hidden">
+            <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+              <div>
+                <h2 class="font-display font-bold text-xl text-white flex items-center gap-2">
+                  Generated Viral Shorts
+                  <span id="resultsSourceBadge" class="text-[10px] uppercase tracking-wider px-2 py-0.5 rounded-full bg-cyan-500/15 text-cyan-300 border border-cyan-400/25">Sample Preview</span>
+                </h2>
+                <p id="resultsVideoMeta" class="text-xs text-slate-400 mt-0.5"></p>
+              </div>
+              <button id="clearResultsBtn" type="button" class="text-xs text-slate-400 hover:text-white px-3 py-1.5 rounded-lg glass transition">Clear</button>
+            </div>
+            <div id="studioClipsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== CLIPS LIBRARY VIEW ==================== -->
+      <section id="view-library" class="view-panel">
+        <div class="flex flex-wrap items-end justify-between gap-3 mb-6">
+          <div>
+            <h1 class="font-display font-bold text-2xl sm:text-3xl text-white">Saved Clips Library</h1>
+            <p class="text-sm text-slate-400 mt-1">All viral Shorts generated in this browser session (real MP4 blobs and metadata).</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <select id="librarySort" class="px-3 py-2 rounded-xl text-xs font-medium glass text-slate-200 focus:outline-none">
+              <option value="newest" class="bg-slate-900">Sort: Newest</option>
+              <option value="score" class="bg-slate-900">Sort: Highest Virality</option>
+              <option value="duration" class="bg-slate-900">Sort: Shortest First</option>
+            </select>
+            <button id="clearLibraryBtn" type="button" class="px-3 py-2 rounded-xl text-xs font-medium text-rose-300 bg-rose-500/10 border border-rose-500/25 hover:bg-rose-500/20 transition">Clear All</button>
+          </div>
+        </div>
+        <div id="libraryGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+        <div id="libraryEmpty" class="glass rounded-3xl p-12 text-center max-w-lg mx-auto mt-8">
+          <div class="w-12 h-12 rounded-2xl bg-indigo-500/15 border border-indigo-400/25 flex items-center justify-center mx-auto mb-3">
+            <i data-lucide="film" class="w-6 h-6 text-indigo-300"></i>
+          </div>
+          <h3 class="font-display font-semibold text-lg text-white">No Shorts yet</h3>
+          <p class="text-xs text-slate-400 mt-1 mb-4">Paste a YouTube link in Studio or launch the Sample Run to see generated clips here.</p>
+          <button type="button" data-nav="studio" class="btn-primary px-4 py-2 rounded-xl text-xs font-semibold text-white">Open Studio</button>
+        </div>
+      </section>
+
+      <!-- ==================== SETUP GUIDE VIEW ==================== -->
+      <section id="view-guide" class="view-panel">
+        <div class="max-w-4xl mx-auto">
+          <div class="mb-8">
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-medium bg-emerald-500/10 border border-emerald-400/25 text-emerald-300 mb-3">
+              <i data-lucide="shield-check" class="w-3.5 h-3.5"></i> 100% Free BYOK Architecture
+            </div>
+            <h1 class="font-display font-bold text-2xl sm:text-4xl text-white">Set Up Your Own \$30/mo Free Clipper Backend</h1>
+            <p class="text-sm text-slate-400 mt-2 max-w-2xl">Every user connects their own OpenRouter key and Modal account—giving you full automation, fast rendering, and zero surprise bills.</p>
+          </div>
+
+          <div class="space-y-4">
+            <!-- Step 1 -->
+            <div class="glass rounded-2xl p-5 sm:p-6">
+              <div class="flex items-start gap-4">
+                <div class="w-8 h-8 rounded-xl bg-indigo-500/20 border border-indigo-400/40 text-indigo-300 font-display font-bold text-sm flex items-center justify-center shrink-0">1</div>
+                <div class="flex-1 min-w-0">
+                  <h2 class="font-display font-semibold text-lg text-white">Get Your Free OpenRouter API Key</h2>
+                  <p class="text-sm text-slate-400 mt-1 leading-relaxed">OpenRouter powers the AI hook finder. One key gives ClipForge access to all live free models (with automatic fallback to <code class="text-indigo-300 bg-indigo-500/10 px-1.5 py-0.5 rounded text-xs">openrouter/free</code> on HTTP 429 limits).</p>
+                  <div class="mt-3 flex flex-wrap gap-2">
+                    <a href="https://openrouter.ai/keys" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-white/10 hover:bg-white/15 text-white transition">
+                      Open OpenRouter Keys <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+                    </a>
+                    <button type="button" class="open-vault-trigger px-3.5 py-2 rounded-xl text-xs font-semibold bg-indigo-500/20 border border-indigo-400/30 text-indigo-200 hover:bg-indigo-500/30 transition">Paste Key in API Vault</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Step 2 -->
+            <div class="glass rounded-2xl p-5 sm:p-6">
+              <div class="flex items-start gap-4">
+                <div class="w-8 h-8 rounded-xl bg-cyan-500/20 border border-cyan-400/40 text-cyan-300 font-display font-bold text-sm flex items-center justify-center shrink-0">2</div>
+                <div class="flex-1 min-w-0">
+                  <h2 class="font-display font-semibold text-lg text-white">Create a Modal Account &amp; Lock Your \$28 Safety Cap</h2>
+                  <p class="text-sm text-slate-400 mt-1 leading-relaxed">Modal's Starter plan includes <strong>\$30/month free compute credit</strong> (billed per second, scales to zero when idle; phone + card verification required). Set these two limits <em>immediately</em> before deploying:</p>
+                  <div class="mt-3 grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div class="p-3.5 rounded-xl bg-emerald-500/10 border border-emerald-400/25">
+                      <div class="text-[11px] uppercase tracking-wider font-semibold text-emerald-300">Workspace Budget (Usage Limit)</div>
+                      <div class="font-display text-2xl font-bold text-white mt-0.5">\$28 / month</div>
+                      <p class="text-[11px] text-slate-300 mt-1">Stops compute before exhausting your \$30 free credit.</p>
+                    </div>
+                    <div class="p-3.5 rounded-xl bg-cyan-500/10 border border-cyan-400/25">
+                      <div class="text-[11px] uppercase tracking-wider font-semibold text-cyan-300">Spend Limit (Out-of-Pocket)</div>
+                      <div class="font-display text-2xl font-bold text-white mt-0.5">\$0 / month</div>
+                      <p class="text-[11px] text-slate-300 mt-1">Hard-blocks any workload that would charge your card.</p>
+                    </div>
+                  </div>
+                  <div class="mt-3">
+                    <a href="https://modal.com" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-white/10 hover:bg-white/15 text-white transition">
+                      Go to Modal.com <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+                    </a>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Step 3 -->
+            <div class="glass rounded-2xl p-5 sm:p-6">
+              <div class="flex items-start gap-4">
+                <div class="w-8 h-8 rounded-xl bg-violet-500/20 border border-violet-400/40 text-violet-300 font-display font-bold text-sm flex items-center justify-center shrink-0">3</div>
+                <div class="flex-1 min-w-0">
+                  <h2 class="font-display font-semibold text-lg text-white">Deploy <code class="text-violet-300 text-base">modal_clipper.py</code> (Once)</h2>
+                  <p class="text-sm text-slate-400 mt-1 leading-relaxed">On mobile, open Google Colab directly using the buttons below &mdash; no PC or terminal required. Or deploy from a laptop with the CLI command.</p>
+
+                  <!-- Mobile Google Colab Quick Deploy Box -->
+                  <div class="mt-3.5 p-4 rounded-2xl bg-amber-500/10 border border-amber-400/25 space-y-3">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                      <div class="flex items-center gap-2 text-xs font-semibold text-amber-200">
+                        <i data-lucide="smartphone" class="w-4 h-4"></i> Mobile One-Tap Deploy (Google Colab)
+                      </div>
+                      <span class="text-[10px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded-full bg-amber-400/20 text-amber-200">No File Upload Needed</span>
+                    </div>
+                    <p class="text-xs text-slate-300 leading-relaxed">1. Tap <strong>Copy Mobile Colab Script</strong> below.<br />2. Tap <strong>Open Google Colab</strong>, create a new notebook, paste the script into a cell, fill in your Modal Token ID &amp; Secret, and tap <strong>Play</strong>.</p>
+                    <div class="flex flex-wrap gap-2">
+                      <button id="copyColabScriptBtn" type="button" class="btn-primary px-3.5 py-2 rounded-xl text-xs font-semibold text-white inline-flex items-center gap-1.5">
+                        <i data-lucide="copy" class="w-3.5 h-3.5"></i> Copy Mobile Colab Script
+                      </button>
+                      <a href="https://colab.research.google.com/github/SudarshanPund/clipforge-studio/blob/main/deploy_to_modal.ipynb" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/40 text-amber-100 transition">
+                        <i data-lucide="external-link" class="w-3.5 h-3.5"></i> Open Google Colab
+                      </a>
+                      <a href="https://modal.com/settings/tokens" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-white/10 hover:bg-white/15 text-slate-200 transition">
+                        Get Modal Tokens <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+                      </a>
+                    </div>
+                    <div class="pt-2 border-t border-white/10">
+                      <label for="githubNotebookUrl" class="block text-[11px] font-medium text-slate-300 mb-1">Optional: Paste your hosted GitHub <code class="text-amber-200">deploy_to_modal.ipynb</code> link to generate a 1-click Colab redirect:</label>
+                      <div class="flex flex-col sm:flex-row gap-2">
+                        <input id="githubNotebookUrl" type="url" value="https://github.com/SudarshanPund/clipforge-studio/blob/main/deploy_to_modal.ipynb" placeholder="https://github.com/SudarshanPund/clipforge-studio/blob/main/deploy_to_modal.ipynb" class="flex-1 px-3 py-1.5 rounded-lg text-xs bg-obsidian border border-white/10 text-white placeholder-slate-500 focus:outline-none focus:border-amber-400" />
+                        <a id="openRepoColabLink" href="https://colab.research.google.com/github/SudarshanPund/clipforge-studio/blob/main/deploy_to_modal.ipynb" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-white/10 hover:bg-white/20 text-white text-center shrink-0 transition">Launch in Colab</a>
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- PC/Mac CLI Option -->
+                  <p class="text-xs font-semibold text-slate-400 mt-4 mb-1.5">PC / Mac Terminal Option:</p>
+                  <div class="rounded-xl bg-obsidian/90 border border-white/10 p-3.5 flex items-center justify-between gap-3">
+                    <code id="deployCmd" class="font-mono text-xs text-cyan-300 overflow-x-auto whitespace-nowrap">pip install modal && modal token new && modal deploy modal_clipper.py</code>
+                    <button id="copyDeployCmdBtn" type="button" class="px-2.5 py-1.5 rounded-lg text-[11px] font-medium bg-white/10 hover:bg-white/20 text-white shrink-0 flex items-center gap-1 transition">
+                      <i data-lucide="copy" class="w-3 h-3"></i> Copy
+                    </button>
+                  </div>
+                  <p class="text-xs text-slate-400 mt-2.5">Never share your Modal master Token ID/Secret with any third-party website. Only paste the generated <code class="text-slate-200">https://...modal.run</code> endpoint URL into ClipForge's API Vault.</p>
+                </div>
+              </div>
+            </div>
+
+            <!-- Step 4 -->
+            <div class="glass rounded-2xl p-5 sm:p-6">
+              <div class="flex items-start gap-4">
+                <div class="w-8 h-8 rounded-xl bg-amber-500/20 border border-amber-400/40 text-amber-300 font-display font-bold text-sm flex items-center justify-center shrink-0">4</div>
+                <div class="flex-1 min-w-0">
+                  <h2 class="font-display font-semibold text-lg text-white">Verify &amp; Start Auto-Clipping</h2>
+                  <p class="text-sm text-slate-400 mt-1 leading-relaxed">Open the <strong>API Vault</strong>, paste your OpenRouter key and your personal Modal URL, click <strong>Test Connection</strong>, and head back to <strong>Studio</strong> to clip any 3–5 hour stream automatically.</p>
+                  <button type="button" class="open-vault-trigger mt-3 btn-primary px-4 py-2 rounded-xl text-xs font-semibold text-white inline-flex items-center gap-1.5">
+                    <i data-lucide="key-round" class="w-3.5 h-3.5"></i> Open API Vault
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="border-t border-white/[0.06] py-5 px-4 text-center text-xs text-slate-500">
+      ClipForge Studio &bull; 100% BYOK Auto-Clipper &bull; Keys stay strictly in your browser&rsquo;s <code class="text-slate-400">localStorage</code> &bull; Only clip videos you own or have permission to reuse.
+    </footer>
+  </div>
+
+  <!-- ==================== API VAULT MODAL ==================== -->
+  <div id="vaultModal" class="fixed inset-0 z-[70] hidden items-center justify-center p-4 bg-black/70 backdrop-blur-sm" role="dialog" aria-modal="true" aria-labelledby="vaultTitle">
+    <div class="glass-strong rounded-3xl max-w-lg w-full p-5 sm:p-6 shadow-2xl border-white/15 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between gap-3 mb-5">
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-xl bg-indigo-500/20 border border-indigo-400/30 flex items-center justify-center">
+            <i data-lucide="key-round" class="w-4 h-4 text-indigo-300"></i>
+          </div>
+          <div>
+            <h2 id="vaultTitle" class="font-display font-bold text-lg text-white">BYOK API Vault</h2>
+            <p class="text-[11px] text-slate-400">Stored privately on this device only</p>
+          </div>
+        </div>
+        <button id="closeVaultBtn" type="button" class="p-2 rounded-xl hover:bg-white/10 text-slate-400 hover:text-white transition" aria-label="Close vault">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <div class="space-y-4">
+        <!-- OpenRouter Key -->
+        <div>
+          <label for="openRouterKeyInput" class="block text-xs font-semibold text-slate-300 mb-1.5">OpenRouter API Key</label>
+          <div class="flex items-center gap-2">
+            <input id="openRouterKeyInput" type="password" placeholder="sk-or-v1-..." class="flex-1 px-3.5 py-2.5 rounded-xl text-sm bg-obsidian border border-white/10 text-white placeholder-slate-500 focus:outline-none focus:border-indigo-400" />
+            <button id="toggleKeyVisBtn" type="button" class="p-2.5 rounded-xl glass text-slate-300 hover:text-white transition" aria-label="Toggle key visibility">
+              <i data-lucide="eye" class="w-4 h-4"></i>
+            </button>
+          </div>
+        </div>
+
+        <!-- Model Fetcher -->
+        <div class="p-3.5 rounded-2xl bg-white/[0.02] border border-white/[0.07] space-y-2.5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="text-xs font-semibold text-slate-200">OpenRouter Model Selection</span>
+            <button id="fetchModelsBtn" type="button" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-indigo-500/20 border border-indigo-400/30 text-indigo-200 hover:bg-indigo-500/30 flex items-center gap-1 transition">
+              <i data-lucide="refresh-cw" class="w-3 h-3"></i> Fetch Live Models
+            </button>
+          </div>
+          <label class="flex items-center gap-2 text-xs text-slate-300 cursor-pointer select-none">
+            <input id="freeOnlyToggle" type="checkbox" checked class="rounded border-white/20 bg-obsidian text-indigo-500 focus:ring-indigo-500" />
+            Show Free models only (with <code class="text-indigo-300">openrouter/free</code> auto-fallback)
+          </label>
+          <select id="modelSelect" class="w-full px-3 py-2 rounded-xl text-xs bg-obsidian border border-white/10 text-white focus:outline-none focus:border-indigo-400">
+            <option value="openrouter/free">openrouter/free (Auto Free Router)</option>
+          </select>
+          <p id="modelFetchStatus" class="text-[11px] text-slate-500">Tap &ldquo;Fetch Live Models&rdquo; to pull the full live catalog from OpenRouter.</p>
+        </div>
+
+        <!-- Modal Endpoint URL -->
+        <div>
+          <label for="modalUrlInput" class="block text-xs font-semibold text-slate-300 mb-1.5">Your Modal Endpoint URL</label>
+          <div class="flex items-center gap-2">
+            <input id="modalUrlInput" type="url" placeholder="https://yourname--clipforge-auto-clipper-api.modal.run" class="flex-1 px-3.5 py-2.5 rounded-xl text-sm bg-obsidian border border-white/10 text-white placeholder-slate-500 focus:outline-none focus:border-cyan-400" />
+            <button id="testModalBtn" type="button" class="px-3 py-2.5 rounded-xl text-xs font-semibold bg-cyan-500/15 border border-cyan-400/30 text-cyan-200 hover:bg-cyan-500/25 shrink-0 transition">Test</button>
+          </div>
+          <div class="flex flex-wrap items-center justify-between gap-2 mt-1.5">
+            <p id="modalTestStatus" class="text-[11px] text-slate-500">From your \$28-capped Modal account.</p>
+            <button id="vaultGoGuideBtn" type="button" class="text-[11px] font-medium text-amber-300 hover:text-amber-200 underline underline-offset-2 shrink-0">Need Colab Deploy?</button>
+          </div>
+        </div>
+
+        <div class="pt-2 flex items-center justify-between gap-3 border-t border-white/[0.07]">
+          <button id="clearVaultBtn" type="button" class="text-xs font-medium text-rose-400 hover:text-rose-300 transition">Clear Vault</button>
+          <div class="flex items-center gap-2">
+            <button id="cancelVaultBtn" type="button" class="px-4 py-2 rounded-xl text-xs font-medium glass text-slate-300 hover:text-white transition">Cancel</button>
+            <button id="saveVaultBtn" type="button" class="btn-primary px-5 py-2 rounded-xl text-xs font-semibold text-white">Save Credentials</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== PREVIEW MODAL ==================== -->
+  <div id="previewModal" class="fixed inset-0 z-[75] hidden items-center justify-center p-4 bg-black/80 backdrop-blur-sm" role="dialog" aria-modal="true" aria-labelledby="previewTitle">
+    <div class="glass-strong rounded-3xl max-w-md w-full p-4 sm:p-5 border-white/15">
+      <div class="flex items-center justify-between gap-2 mb-3">
+        <h3 id="previewTitle" class="font-display font-semibold text-sm text-white truncate">Clip Preview</h3>
+        <button id="closePreviewBtn" type="button" class="p-1.5 rounded-lg hover:bg-white/10 text-slate-400 hover:text-white transition" aria-label="Close preview">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <div id="previewBody" class="rounded-2xl overflow-hidden bg-obsidian border border-white/10 aspect-[9/16] max-h-[62vh] mx-auto flex items-center justify-center"></div>
+      <div class="mt-3 flex items-center justify-between gap-2">
+        <span id="previewMeta" class="text-xs text-slate-400 truncate"></span>
+        <button id="previewDownloadBtn" type="button" class="btn-primary px-4 py-2 rounded-xl text-xs font-semibold text-white flex items-center gap-1.5 shrink-0">
+          <i data-lucide="download" class="w-3.5 h-3.5"></i> Download
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const STORAGE_KEY = 'clipforge_byok_vault_v1';
+      const state = {
+        openRouterKey: '',
+        modalUrl: '',
+        selectedModel: 'openrouter/free',
+        freeOnly: true,
+        allModels: [],
+        framing: 'smart',
+        captionStyle: 'karaoke',
+        clipCount: 5,
+        clipLength: 45,
+        running: false,
+        abortController: null,
+        clips: [],
+        activePreviewClip: null,
+      };
+
+      const $ = (id) => document.getElementById(id);
+
+      function loadStorage() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return;
+          const parsed = JSON.parse(raw);
+          state.openRouterKey = String(parsed.openRouterKey || '');
+          state.modalUrl = String(parsed.modalUrl || '');
+          state.selectedModel = String(parsed.selectedModel || 'openrouter/free');
+          state.freeOnly = parsed.freeOnly !== false;
+        } catch (e) {
+          // Storage unavailable in restricted browser context
+        }
+      }
+
+      function saveStorage() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify({
+            openRouterKey: state.openRouterKey,
+            modalUrl: state.modalUrl,
+            selectedModel: state.selectedModel,
+            freeOnly: state.freeOnly,
+          }));
+        } catch (e) {
+          // Ignore write failures
+        }
+      }
+
+      function toast(message, type = 'info') {
+        const colors = {
+          info: 'border-indigo-400/35 bg-indigo-950/90 text-indigo-100',
+          success: 'border-emerald-400/35 bg-emerald-950/90 text-emerald-100',
+          error: 'border-rose-400/35 bg-rose-950/90 text-rose-100',
+          warn: 'border-amber-400/35 bg-amber-950/90 text-amber-100',
+        };
+        const el = document.createElement('div');
+        el.className = `pointer-events-auto px-3.5 py-2.5 rounded-xl border text-xs font-medium shadow-xl backdrop-blur-md transition-all duration-300 ${colors[type] || colors.info}`;
+        el.textContent = message;
+        $('toastStack').appendChild(el);
+        setTimeout(() => {
+          el.style.opacity = '0';
+          el.style.transform = 'translateY(8px)';
+          setTimeout(() => el.remove(), 300);
+        }, 3600);
+      }
+
+      function copyText(text, label = 'Copied!') {
+        if (navigator.clipboard && window.isSecureContext) {
+          navigator.clipboard.writeText(text).then(
+            () => toast(label, 'success'),
+            () => fallbackCopy(text, label)
+          );
+        } else {
+          fallbackCopy(text, label);
+        }
+      }
+
+      function fallbackCopy(text, label) {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+          document.execCommand('copy');
+          toast(label, 'success');
+        } catch (e) {
+          toast('Copy failed — please select manually.', 'warn');
+        }
+        ta.remove();
+      }
+
+      function formatTime(sec) {
+        const s = Math.max(0, Math.floor(Number(sec) || 0));
+        const h = Math.floor(s / 3600);
+        const m = Math.floor((s % 3600) / 60);
+        const rem = s % 60;
+        if (h > 0) return `${h}:${String(m).padStart(2, '0')}:${String(rem).padStart(2, '0')}`;
+        return `${m}:${String(rem).padStart(2, '0')}`;
+      }
+
+      function normalizeHttpsUrl(raw) {
+        const trimmed = String(raw || '').trim().replace(/\/+$/, '');
+        if (!trimmed) return '';
+        if (!trimmed.startsWith('https://')) return '';
+        return trimmed;
+      }
+
+      function updateVaultStatusUI() {
+        const hasOR = Boolean(state.openRouterKey.trim());
+        const hasModal = Boolean(normalizeHttpsUrl(state.modalUrl));
+        const dot = $('vaultDot');
+        const label = $('vaultStatusLabel');
+        if (hasOR && hasModal) {
+          dot.className = 'w-2 h-2 rounded-full bg-emerald-400 shadow-[0_0_8px_#34d399]';
+          label.textContent = 'BYOK Ready';
+        } else if (hasOR || hasModal) {
+          dot.className = 'w-2 h-2 rounded-full bg-amber-400';
+          label.textContent = '1/2 Connected';
+        } else {
+          dot.className = 'w-2 h-2 rounded-full bg-rose-400';
+          label.textContent = 'API Vault';
+        }
+      }
+
+      function updateClipBadge() {
+        const badge = $('navClipBadge');
+        if (state.clips.length > 0) {
+          badge.textContent = String(state.clips.length);
+          badge.classList.remove('hidden');
+        } else {
+          badge.classList.add('hidden');
+        }
+      }
+
+      function switchView(viewName) {
+        document.querySelectorAll('.view-panel').forEach((p) => p.classList.remove('active'));
+        const target = $(`view-${viewName}`);
+        if (target) target.classList.add('active');
+
+        document.querySelectorAll('.nav-tab').forEach((btn) => {
+          const active = btn.dataset.nav === viewName;
+          btn.classList.toggle('text-white', active);
+          btn.classList.toggle('bg-white/10', active);
+          btn.classList.toggle('text-slate-400', !active);
+        });
+        document.querySelectorAll('.nav-tab-m').forEach((btn) => {
+          const active = btn.dataset.nav === viewName;
+          btn.className = active
+            ? 'nav-tab-m py-2 rounded-xl text-xs font-medium bg-indigo-500/20 text-indigo-200 border border-indigo-400/30 flex items-center justify-center gap-1'
+            : 'nav-tab-m py-2 rounded-xl text-xs font-medium bg-white/[0.03] text-slate-300 border border-white/[0.06] flex items-center justify-center gap-1';
+        });
+        $('mobileNav').classList.add('hidden');
+        if (viewName === 'library') renderLibrary();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+
+      function detectPlatformIcon(url) {
+        const u = url.toLowerCase();
+        const wrap = $('platformIconWrap');
+        if (u.includes('twitch.tv')) {
+          wrap.className = 'w-8 h-8 rounded-lg bg-purple-500/15 border border-purple-500/30 flex items-center justify-center shrink-0';
+          wrap.innerHTML = '<i data-lucide="tv" class="w-4 h-4 text-purple-400"></i>';
+        } else if (u.includes('kick.com')) {
+          wrap.className = 'w-8 h-8 rounded-lg bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center shrink-0';
+          wrap.innerHTML = '<i data-lucide="gamepad-2" class="w-4 h-4 text-emerald-400"></i>';
+        } else {
+          wrap.className = 'w-8 h-8 rounded-lg bg-red-500/15 border border-red-500/30 flex items-center justify-center shrink-0';
+          wrap.innerHTML = '<i data-lucide="play" class="w-4 h-4 text-red-400 fill-red-400"></i>';
+        }
+        if (window.lucide) lucide.createIcons();
+      }
+
+      // OpenRouter live model fetcher (public CORS-enabled API)
+      function populateModelSelect() {
+        const sel = $('modelSelect');
+        const prev = state.selectedModel || 'openrouter/free';
+        sel.innerHTML = '';
+
+        const autoOpt = document.createElement('option');
+        autoOpt.value = 'openrouter/free';
+        autoOpt.textContent = 'openrouter/free — Auto Free Router (429 fallback)';
+        autoOpt.className = 'bg-slate-900';
+        sel.appendChild(autoOpt);
+
+        const list = state.allModels.filter((m) => {
+          if (!state.freeOnly) return true;
+          const p = m.pricing || {};
+          return String(p.prompt) === '0' && String(p.completion) === '0';
+        });
+
+        list.forEach((m) => {
+          const opt = document.createElement('option');
+          opt.value = m.id;
+          const ctxK = m.context_length ? `${Math.round(m.context_length / 1000)}k ctx` : '';
+          opt.textContent = `${m.name || m.id}${ctxK ? ` (${ctxK})` : ''}`;
+          opt.className = 'bg-slate-900';
+          sel.appendChild(opt);
+        });
+
+        const exists = Array.from(sel.options).some((o) => o.value === prev);
+        sel.value = exists ? prev : 'openrouter/free';
+        state.selectedModel = sel.value;
+
+        if (list.length > 0) {
+          $('statModelCount').textContent = `${list.length} Live`;
+        }
+      }
+
+      async function fetchOpenRouterModels() {
+        const status = $('modelFetchStatus');
+        const btn = $('fetchModelsBtn');
+        status.textContent = 'Fetching live model catalog from OpenRouter...';
+        btn.disabled = true;
+        try {
+          const res = await fetch('https://openrouter.ai/api/v1/models');
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          const data = await res.json();
+          const models = Array.isArray(data.data) ? data.data : [];
+          models.sort((a, b) => (b.context_length || 0) - (a.context_length || 0));
+          state.allModels = models;
+          populateModelSelect();
+          const freeCount = models.filter((m) => String(m.pricing?.prompt) === '0' && String(m.pricing?.completion) === '0').length;
+          status.textContent = `Loaded ${models.length} models (${freeCount} free). Sorted by largest context window.`;
+          toast(`Loaded ${freeCount} free OpenRouter models`, 'success');
+        } catch (err) {
+          status.textContent = `Could not fetch models (${err.message}). Using openrouter/free fallback.`;
+          toast('Failed to fetch OpenRouter models', 'error');
+        } finally {
+          btn.disabled = false;
+        }
+      }
+
+      async function testModalHealth() {
+        const raw = $('modalUrlInput').value;
+        const clean = normalizeHttpsUrl(raw);
+        const status = $('modalTestStatus');
+        if (!clean) {
+          status.textContent = 'Enter a valid https:// Modal endpoint URL first.';
+          status.className = 'text-[11px] text-rose-400 mt-1.5';
+          return;
+        }
+        status.textContent = 'Pinging /health...';
+        status.className = 'text-[11px] text-slate-400 mt-1.5';
+        try {
+          const res = await fetch(`${clean}/health`);
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          const data = await res.json();
+          status.textContent = `Connected! (${data.service || 'Modal API'} v${data.version || '1.0'})`;
+          status.className = 'text-[11px] text-emerald-400 mt-1.5';
+          toast('Modal backend connected!', 'success');
+        } catch (err) {
+          status.textContent = `Connection failed: ${err.message}. Check your Modal URL and CORS settings.`;
+          status.className = 'text-[11px] text-rose-400 mt-1.5';
+          toast('Could not reach Modal endpoint', 'error');
+        }
+      }
+
+      // Pipeline UI helpers
+      function resetPipelineUI(title, subtitle) {
+        $('pipelineCard').classList.remove('hidden');
+        $('pipelineTitle').textContent = title;
+        $('pipelineSubtitle').textContent = subtitle;
+        $('pipelineSpinner').classList.remove('hidden');
+        $('pipelineBar').style.width = '6%';
+        $('pipelineLog').innerHTML = '';
+        for (let i = 1; i <= 4; i++) {
+          const box = $(`step-${i}`);
+          box.className = 'step-box p-3 rounded-xl border border-white/[0.06] bg-white/[0.02]';
+          box.querySelector('.step-desc').textContent = 'Waiting...';
+          box.querySelector('.step-desc').className = 'text-[11px] text-slate-500 mt-1 step-desc';
+        }
+      }
+
+      function setStepState(num, mode, desc) {
+        const box = $(`step-${num}`);
+        if (!box) return;
+        const d = box.querySelector('.step-desc');
+        if (mode === 'active') {
+          box.className = 'step-box p-3 rounded-xl border border-indigo-400/50 bg-indigo-500/10 animate-pulse-bar';
+          d.className = 'text-[11px] text-indigo-200 mt-1 step-desc';
+        } else if (mode === 'done') {
+          box.className = 'step-box p-3 rounded-xl border border-emerald-400/35 bg-emerald-500/10';
+          d.className = 'text-[11px] text-emerald-300 mt-1 step-desc';
+        } else if (mode === 'error') {
+          box.className = 'step-box p-3 rounded-xl border border-rose-400/40 bg-rose-500/10';
+          d.className = 'text-[11px] text-rose-300 mt-1 step-desc';
+        }
+        d.textContent = desc;
+      }
+
+      function appendLog(msg, color = 'text-slate-300') {
+        const log = $('pipelineLog');
+        const ts = new Date().toLocaleTimeString([], { hour12: false, hour: '2-digit', minute: '2-digit', second: '2-digit' });
+        const row = document.createElement('div');
+        row.className = color;
+        row.textContent = `[${ts}] ${msg}`;
+        log.appendChild(row);
+        log.scrollTop = log.scrollHeight;
+      }
+
+      // OpenRouter viral moment extraction
+      async function pickViralMomentsWithOpenRouter(meta, count, targetLen, signal) {
+        const segments = Array.isArray(meta.segments) ? meta.segments : [];
+        const spikes = Array.isArray(meta.heatmap_spikes) ? meta.heatmap_spikes : [];
+        const maxDuration = Number(meta.duration) || 300;
+
+        // Compact transcript digest to fit cleanly inside free model context windows
+        const compactTranscript = segments.length > 0
+          ? segments.slice(0, 700).map((s) => `[${Math.floor(s.start)}s] ${String(s.text).replace(/\n/g, ' ')}`).join('\n').slice(0, 26000)
+          : '(No spoken transcript returned. Use heatmap spikes and video duration.)';
+
+        const prompt = `You are a viral short-form video editor. Find the top ${count} moments from this video for YouTube Shorts/Reels.
+Video Title: ${meta.title}
+Total Duration: ${Math.floor(maxDuration)} seconds
+Target Clip Length: ~${targetLen} seconds (between 20 and 75 seconds)
+Top Replay Heatmap Spikes (seconds): ${JSON.stringify(spikes)}
+
+Transcript excerpt:
+${compactTranscript}
+
+Return ONLY valid JSON array (no markdown fences) with exactly ${count} objects:
+[{"title":"Catchy 4-8 word hook title","start_time":120,"end_time":165,"score":94,"reason":"Why this grabs attention in the first 3 seconds","hook_caption":"Sample caption line"}]`;
+
+        const modelsToTry = state.selectedModel && state.selectedModel !== 'openrouter/free'
+          ? [state.selectedModel, 'openrouter/free']
+          : ['openrouter/free'];
+
+        let lastErr = null;
+        for (const model of modelsToTry) {
+          try {
+            appendLog(`Querying OpenRouter model: ${model}`, 'text-indigo-300');
+            const res = await fetch('https://openrouter.ai/api/v1/chat/completions', {
+              method: 'POST',
+              signal,
+              headers: {
+                'Authorization': `Bearer ${state.openRouterKey.trim()}`,
+                'Content-Type': 'application/json',
+              },
+              body: JSON.stringify({
+                model,
+                messages: [{ role: 'user', content: prompt }],
+                temperature: 0.4,
+              }),
+            });
+            if (res.status === 429) {
+              appendLog(`Rate-limited (HTTP 429) on ${model} — falling back...`, 'text-amber-300');
+              continue;
+            }
+            if (!res.ok) throw new Error(`OpenRouter HTTP ${res.status}`);
+            const json = await res.json();
+            const content = json.choices?.[0]?.message?.content || '';
+            const match = content.match(/\[[\s\S]*\]/);
+            if (!match) throw new Error('Model did not return JSON array');
+            const parsed = JSON.parse(match[0]);
+            if (Array.isArray(parsed) && parsed.length > 0) {
+              return parsed.slice(0, count).map((c, idx) => {
+                const start = Math.max(0, Math.min(maxDuration - 15, Number(c.start_time) || idx * targetLen));
+                const end = Math.min(maxDuration, Math.max(start + 15, Number(c.end_time) || start + targetLen));
+                return {
+                  title: String(c.title || `Viral Moment #${idx + 1}`),
+                  start_time: Math.round(start),
+                  end_time: Math.round(end),
+                  score: Math.max(70, Math.min(99, Math.round(Number(c.score) || 88))),
+                  reason: String(c.reason || 'High-energy hook detected'),
+                  hook_caption: String(c.hook_caption || c.title || ''),
+                };
+              });
+            }
+          } catch (err) {
+            lastErr = err;
+            appendLog(`Error on ${model}: ${err.message}`, 'text-amber-300');
+          }
+        }
+        throw lastErr || new Error('Failed to pick moments from OpenRouter');
+      }
+
+      // Live BYOK pipeline execution
+      async function runLivePipeline(url) {
+        const modalBase = normalizeHttpsUrl(state.modalUrl);
+        if (!state.openRouterKey.trim() || !modalBase) {
+          toast('Add your OpenRouter key & Modal URL in API Vault first.', 'warn');
+          openVault();
+          return;
+        }
+
+        state.running = true;
+        state.abortController = new AbortController();
+        $('generateBtn').disabled = true;
+        resetPipelineUI('Running Live BYOK Pipeline', 'Connecting to your Modal backend...');
+
+        try {
+          // Step 1: Extract transcript + heatmap
+          setStepState(1, 'active', 'Fetching transcript...');
+          appendLog(`Calling ${modalBase}/extract-transcript`);
+          const tRes = await fetch(`${modalBase}/extract-transcript`, {
+            method: 'POST',
+            signal: state.abortController.signal,
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ url }),
+          });
+          if (!tRes.ok) {
+            const txt = await tRes.text();
+            throw new Error(`Transcript extraction failed (${tRes.status}): ${txt.slice(0, 140)}`);
+          }
+          const meta = await tRes.json();
+          setStepState(1, 'done', `${meta.transcript_count || 0} lines • ${meta.heatmap_spikes?.length || 0} spikes`);
+          $('pipelineBar').style.width = '28%';
+          appendLog(`Loaded "${meta.title}" (${formatTime(meta.duration)})`, 'text-emerald-300');
+
+          // Step 2: OpenRouter AI viral scoring
+          setStepState(2, 'active', 'Scoring hooks via AI...');
+          const moments = await pickViralMomentsWithOpenRouter(
+            meta, state.clipCount, state.clipLength, state.abortController.signal
+          );
+          setStepState(2, 'done', `Found ${moments.length} viral hooks`);
+          $('pipelineBar').style.width = '50%';
+          appendLog(`Selected ${moments.length} moments for vertical rendering`, 'text-emerald-300');
+
+          // Step 3 & 4: Section download + FFmpeg render per clip
+          const created = [];
+          for (let i = 0; i < moments.length; i++) {
+            const m = moments[i];
+            setStepState(3, 'active', `Clip ${i + 1}/${moments.length} slice...`);
+            setStepState(4, 'active', `Encoding 9:16 (${state.framing})...`);
+            appendLog(`Rendering #${i + 1}: "${m.title}" [${formatTime(m.start_time)}–${formatTime(m.end_time)}]`);
+
+            const rRes = await fetch(`${modalBase}/render-clip`, {
+              method: 'POST',
+              signal: state.abortController.signal,
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                url,
+                start_time: m.start_time,
+                end_time: m.end_time,
+                framing: state.framing,
+                caption_style: state.captionStyle,
+                title: m.title,
+                segments: meta.segments || [],
+              }),
+            });
+            if (!rRes.ok) {
+              const errTxt = await rRes.text();
+              throw new Error(`Render failed on clip #${i + 1}: ${errTxt.slice(0, 140)}`);
+            }
+            const blob = await rRes.blob();
+            const blobUrl = URL.createObjectURL(blob);
+            created.push({
+              id: `clip_${Date.now()}_${i}`,
+              title: m.title,
+              start_time: m.start_time,
+              end_time: m.end_time,
+              duration: m.end_time - m.start_time,
+              score: m.score,
+              reason: m.reason,
+              hook_caption: m.hook_caption,
+              framing: state.framing,
+              captionStyle: state.captionStyle,
+              sourceTitle: meta.title,
+              sourceUploader: meta.uploader,
+              blobUrl,
+              sizeMb: (blob.size / (1024 * 1024)).toFixed(1),
+              isDemo: false,
+              createdAt: Date.now(),
+            });
+
+            const pct = 50 + Math.round(((i + 1) / moments.length) * 50);
+            $('pipelineBar').style.width = `${pct}%`;
+            appendLog(`Finished #${i + 1} (${created[created.length - 1].sizeMb} MB MP4 ready)`, 'text-emerald-300');
+          }
+
+          setStepState(3, 'done', `${created.length} slices fetched`);
+          setStepState(4, 'done', 'All Shorts ready!');
+          $('pipelineSpinner').classList.add('hidden');
+          $('pipelineTitle').textContent = 'All Viral Shorts Ready!';
+          $('pipelineSubtitle').textContent = `${created.length} MP4 clips rendered on your Modal backend`;
+
+          state.clips = [...created, ...state.clips];
+          updateClipBadge();
+          renderStudioResults(created, meta.title, formatTime(meta.duration), false);
+          toast(`Generated ${created.length} viral Shorts!`, 'success');
+        } catch (err) {
+          if (err.name === 'AbortError') {
+            appendLog('Pipeline cancelled by user.', 'text-amber-300');
+            $('pipelineTitle').textContent = 'Stopped';
+          } else {
+            appendLog(`ERROR: ${err.message}`, 'text-rose-400');
+            $('pipelineTitle').textContent = 'Pipeline Error';
+            $('pipelineSubtitle').textContent = err.message;
+            toast(err.message, 'error');
+          }
+          $('pipelineSpinner').classList.add('hidden');
+        } finally {
+          state.running = false;
+          state.abortController = null;
+          $('generateBtn').disabled = false;
+        }
+      }
+
+      // Interactive Sample Preview (clearly labeled sample — no fake API calls)
+      function runSamplePreview() {
+        if (state.running) return;
+        state.running = true;
+        $('generateBtn').disabled = true;
+        resetPipelineUI('Running Sample Preview', 'Showing the 4-step workflow on a sample 4h 12m gaming stream (connect API Vault for real MP4s)');
+
+        const steps = [
+          { delay: 450, fn: () => { setStepState(1, 'active', 'Reading transcript...'); appendLog('Fetching transcript & replay heatmap (0 MB video downloaded)...'); $('pipelineBar').style.width = '18%'; } },
+          { delay: 1100, fn: () => { setStepState(1, 'done', '4,820 lines • 9 spikes'); setStepState(2, 'active', 'OpenRouter scoring...'); appendLog('Sending compact transcript to openrouter/free for viral hook ranking...', 'text-indigo-300'); $('pipelineBar').style.width = '42%'; } },
+          { delay: 1850, fn: () => { setStepState(2, 'done', '5 viral hooks ranked'); setStepState(3, 'active', 'Slicing exact segments...'); appendLog('Running yt-dlp --download-sections (only ~14 MB per clip vs 6.2 GB VOD)...', 'text-cyan-300'); $('pipelineBar').style.width = '68%'; } },
+          { delay: 2600, fn: () => { setStepState(3, 'done', '5 slices (71 MB total)'); setStepState(4, 'active', `Rendering ${state.framing}...`); appendLog(`Applying 1080×1920 ${state.framing === 'split' ? 'Split-Screen' : 'Smart Center'} crop + ${state.captionStyle} captions...`); $('pipelineBar').style.width = '88%'; } },
+          { delay: 3300, fn: () => {
+            setStepState(4, 'done', 'Sample clips ready!');
+            $('pipelineBar').style.width = '100%';
+            $('pipelineSpinner').classList.add('hidden');
+            $('pipelineTitle').textContent = 'Sample Preview Complete';
+            $('pipelineSubtitle').textContent = 'Add your OpenRouter key & Modal URL in API Vault to render real MP4 Shorts.';
+            appendLog('Done! 5 sample vertical Shorts generated for preview.', 'text-emerald-300');
+
+            const sampleTemplates = [
+              { title: '1v4 Clutch With 2 HP Left', start: 4460, end: 4505, score: 97, reason: 'Huge replay spike + instant adrenaline hook in first 2 seconds.', hook: 'WAIT FOR THAT LAST SHOT...' },
+              { title: 'Streamer Finally Notices The Hidden Trap', start: 8120, end: 8165, score: 94, reason: 'Strong setup-to-payoff comedic timing.', hook: 'NO WAY HE MISSED THAT' },
+              { title: 'Chat Dared Him To Try Hard Mode', start: 10940, end: 10982, score: 91, reason: 'High chat energy and dramatic reaction.', hook: 'INSTANT REGRET IN 3 SECONDS' },
+              { title: 'Secret Boss Skip Discovered Live', start: 1280, end: 1325, score: 89, reason: 'High save/share value for gaming viewers.', hook: 'YOU CAN SKIP THIS BOSS?!' },
+              { title: 'Keyboard Slam After 10-Hour Attempt', start: 14110, end: 14155, score: 87, reason: 'Classic emotional payoff ideal for Reels.', hook: 'TEN HOURS DOWN THE DRAIN' },
+            ];
+
+            const count = Math.min(state.clipCount, sampleTemplates.length);
+            const demoClips = sampleTemplates.slice(0, count).map((t, idx) => ({
+              id: `demo_${Date.now()}_${idx}`,
+              title: t.title,
+              start_time: t.start,
+              end_time: t.start + state.clipLength,
+              duration: state.clipLength,
+              score: t.score,
+              reason: t.reason,
+              hook_caption: t.hook,
+              framing: state.framing,
+              captionStyle: state.captionStyle,
+              sourceTitle: 'Sample 4h 12m Gaming Stream VOD',
+              sourceUploader: 'Sample Preview',
+              blobUrl: null,
+              sizeMb: (11.5 + idx * 1.4).toFixed(1),
+              isDemo: true,
+              createdAt: Date.now() + idx,
+            }));
+
+            state.clips = [...demoClips, ...state.clips];
+            updateClipBadge();
+            renderStudioResults(demoClips, 'Sample 4h 12m Gaming Stream VOD', '4:12:00', true);
+            state.running = false;
+            $('generateBtn').disabled = false;
+            toast('Sample preview ready — connect API Vault for real clips', 'info');
+          }},
+        ];
+
+        steps.forEach((s) => setTimeout(() => { if (state.running) s.fn(); }, s.delay));
+      }
+
+      const gradients = [
+        'from-indigo-900 via-slate-900 to-cyan-950',
+        'from-violet-900 via-slate-900 to-indigo-950',
+        'from-cyan-900 via-slate-900 to-blue-950',
+        'from-fuchsia-950 via-slate-900 to-indigo-950',
+        'from-emerald-950 via-slate-900 to-cyan-950',
+      ];
+
+      function buildClipCard(clip, idx) {
+        const card = document.createElement('div');
+        card.className = 'glass rounded-2xl overflow-hidden flex flex-col border border-white/[0.08] hover:border-indigo-400/40 transition group';
+        const grad = gradients[idx % gradients.length];
+        const scoreColor = clip.score >= 92 ? 'text-emerald-300 border-emerald-400/40 bg-emerald-500/15' : 'text-indigo-200 border-indigo-400/40 bg-indigo-500/15';
+        const capPreviewClass = clip.captionStyle === 'pill'
+          ? 'bg-black/80 px-2.5 py-1 rounded-lg text-[11px] font-bold text-white'
+          : clip.captionStyle === 'minimal'
+          ? 'text-[11px] font-medium text-slate-100 drop-shadow'
+          : clip.captionStyle === 'none'
+          ? 'hidden'
+          : 'caption-pop-preview text-xs font-extrabold tracking-wide text-yellow-300 drop-shadow-[0_2px_6px_rgba(0,0,0,0.95)] uppercase';
+
+        card.innerHTML = `
+          <div class="relative aspect-[9/14] max-h-64 bg-gradient-to-br ${grad} p-3 flex flex-col justify-between overflow-hidden">
+            ${clip.framing === 'split' ? '<div class="absolute inset-x-0 top-0 h-[34%] bg-white/[0.06] border-b border-dashed border-white/20 flex items-center justify-center text-[10px] font-semibold uppercase tracking-wider text-white/60">Facecam Crop (Top 1/3)</div>' : ''}
+            <div class="relative z-10 flex items-center justify-between gap-2">
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-bold border ${scoreColor}">${clip.score}/100 Viral</span>
+              <span class="px-2 py-0.5 rounded-md bg-black/55 backdrop-blur text-[10px] font-mono text-slate-200">${formatTime(clip.start_time)}–${formatTime(clip.end_time)}</span>
+            </div>
+            <div class="relative z-10 text-center my-auto px-2">
+              <button type="button" data-action="preview" class="w-11 h-11 rounded-full bg-white/15 hover:bg-white/25 backdrop-blur border border-white/25 flex items-center justify-center mx-auto transition group-hover:scale-105" aria-label="Preview clip">
+                <i data-lucide="play" class="w-5 h-5 text-white fill-white ml-0.5"></i>
+              </button>
+            </div>
+            <div class="relative z-10 text-center pb-1">
+              <span class="${capPreviewClass}">${clip.hook_caption || clip.title}</span>
+            </div>
+          </div>
+          <div class="p-3.5 flex-1 flex flex-col">
+            <h3 class="font-display font-semibold text-sm text-white leading-snug line-clamp-2">${clip.title}</h3>
+            <p class="text-[11px] text-slate-400 mt-1 line-clamp-2 flex-1">${clip.reason}</p>
+            <div class="mt-3 pt-2.5 border-t border-white/[0.06] flex items-center justify-between text-[11px] text-slate-400">
+              <span>${clip.duration}s &bull; ${clip.sizeMb} MB</span>
+              <span class="capitalize">${clip.framing === 'split' ? 'Split' : 'Smart 9:16'}</span>
+            </div>
+            <div class="mt-2.5 grid grid-cols-2 gap-2">
+              <button type="button" data-action="copy" class="px-2.5 py-2 rounded-xl text-[11px] font-medium bg-white/[0.05] hover:bg-white/10 text-slate-200 flex items-center justify-center gap-1 transition">
+                <i data-lucide="copy" class="w-3 h-3"></i> Title
+              </button>
+              <button type="button" data-action="download" class="btn-primary px-2.5 py-2 rounded-xl text-[11px] font-semibold text-white flex items-center justify-center gap-1">
+                <i data-lucide="download" class="w-3 h-3"></i> ${clip.isDemo ? 'Setup MP4' : 'MP4'}
+              </button>
+            </div>
+          </div>
+        `;
+
+        card.querySelector('[data-action="copy"]').addEventListener('click', () => {
+          copyText(`${clip.title} #shorts #viral`, 'Hook title copied!');
+        });
+        card.querySelector('[data-action="preview"]').addEventListener('click', () => openPreview(clip));
+        card.querySelector('[data-action="download"]').addEventListener('click', () => handleDownload(clip));
+        return card;
+      }
+
+      function renderStudioResults(clips, sourceTitle, durLabel, isDemo) {
+        $('studioResultsSection').classList.remove('hidden');
+        $('resultsVideoMeta').textContent = `${sourceTitle} • ${durLabel} • ${clips.length} Shorts`;
+        const badge = $('resultsSourceBadge');
+        badge.textContent = isDemo ? 'Sample Preview' : 'Rendered on Modal';
+        badge.className = isDemo
+          ? 'text-[10px] uppercase tracking-wider px-2 py-0.5 rounded-full bg-cyan-500/15 text-cyan-300 border border-cyan-400/25'
+          : 'text-[10px] uppercase tracking-wider px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-400/25';
+
+        const grid = $('studioClipsGrid');
+        grid.innerHTML = '';
+        clips.forEach((c, i) => grid.appendChild(buildClipCard(c, i)));
+        if (window.lucide) lucide.createIcons();
+      }
+
+      function renderLibrary() {
+        const grid = $('libraryGrid');
+        const empty = $('libraryEmpty');
+        if (state.clips.length === 0) {
+          grid.innerHTML = '';
+          empty.classList.remove('hidden');
+          return;
+        }
+        empty.classList.add('hidden');
+        const sortBy = $('librarySort').value;
+        const sorted = [...state.clips].sort((a, b) => {
+          if (sortBy === 'score') return b.score - a.score;
+          if (sortBy === 'duration') return a.duration - b.duration;
+          return b.createdAt - a.createdAt;
+        });
+        grid.innerHTML = '';
+        sorted.forEach((c, i) => grid.appendChild(buildClipCard(c, i)));
+        if (window.lucide) lucide.createIcons();
+      }
+
+      function handleDownload(clip) {
+        if (clip.blobUrl) {
+          const a = document.createElement('a');
+          a.href = clip.blobUrl;
+          a.download = `${clip.title.replace(/[^a-zA-Z0-9_-]+/g, '_').slice(0, 40)}.mp4`;
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+          toast('Downloading MP4...', 'success');
+        } else {
+          toast('Connect your API Vault to download real rendered MP4s.', 'warn');
+          openVault();
+        }
+      }
+
+      function openPreview(clip) {
+        state.activePreviewClip = clip;
+        $('previewTitle').textContent = clip.title;
+        $('previewMeta').textContent = `${formatTime(clip.start_time)}–${formatTime(clip.end_time)} • ${clip.score}/100 Viral`;
+        const body = $('previewBody');
+        if (clip.blobUrl) {
+          body.innerHTML = `<video src="${clip.blobUrl}" controls autoplay playsinline class="w-full h-full object-cover"></video>`;
+        } else {
+          body.innerHTML = `
+            <div class="w-full h-full bg-gradient-to-br from-indigo-950 via-slate-900 to-cyan-950 p-6 flex flex-col justify-between text-center">
+              <div class="text-[10px] font-semibold uppercase tracking-widest text-cyan-300">Sample 9:16 Preview</div>
+              <div>
+                <div class="caption-pop-preview font-display font-extrabold text-xl text-yellow-300 drop-shadow-lg mb-3">${clip.hook_caption}</div>
+                <p class="text-xs text-slate-300">${clip.reason}</p>
+              </div>
+              <p class="text-[11px] text-slate-400">Connect your free OpenRouter key + Modal URL in API Vault to play real rendered MP4 videos here.</p>
+            </div>
+          `;
+        }
+        $('previewModal').classList.remove('hidden');
+        $('previewModal').classList.add('flex');
+      }
+
+      function closePreview() {
+        $('previewBody').innerHTML = '';
+        $('previewModal').classList.add('hidden');
+        $('previewModal').classList.remove('flex');
+      }
+
+      function openVault() {
+        $('openRouterKeyInput').value = state.openRouterKey;
+        $('modalUrlInput').value = state.modalUrl;
+        $('freeOnlyToggle').checked = state.freeOnly;
+        populateModelSelect();
+        $('vaultModal').classList.remove('hidden');
+        $('vaultModal').classList.add('flex');
+      }
+
+      function closeVault() {
+        $('vaultModal').classList.add('hidden');
+        $('vaultModal').classList.remove('flex');
+      }
+
+      // Wire events
+      document.querySelectorAll('[data-nav]').forEach((btn) => {
+        btn.addEventListener('click', () => switchView(btn.dataset.nav));
+      });
+      $('brandBtn').addEventListener('click', () => switchView('studio'));
+      $('mobileMenuBtn').addEventListener('click', () => $('mobileNav').classList.toggle('hidden'));
+
+      $('openVaultBtn').addEventListener('click', openVault);
+      document.querySelectorAll('.open-vault-trigger').forEach((b) => b.addEventListener('click', openVault));
+      $('closeVaultBtn').addEventListener('click', closeVault);
+      $('cancelVaultBtn').addEventListener('click', closeVault);
+      $('vaultModal').addEventListener('click', (e) => { if (e.target === $('vaultModal')) closeVault(); });
+
+      $('toggleKeyVisBtn').addEventListener('click', () => {
+        const inp = $('openRouterKeyInput');
+        inp.type = inp.type === 'password' ? 'text' : 'password';
+      });
+      $('freeOnlyToggle').addEventListener('change', (e) => {
+        state.freeOnly = e.target.checked;
+        populateModelSelect();
+      });
+      $('fetchModelsBtn').addEventListener('click', fetchOpenRouterModels);
+      $('testModalBtn').addEventListener('click', testModalHealth);
+
+      $('saveVaultBtn').addEventListener('click', () => {
+        state.openRouterKey = $('openRouterKeyInput').value.trim();
+        state.modalUrl = $('modalUrlInput').value.trim().replace(/\/+$/, '');
+        state.selectedModel = $('modelSelect').value || 'openrouter/free';
+        state.freeOnly = $('freeOnlyToggle').checked;
+        if (state.modalUrl && !state.modalUrl.startsWith('https://')) {
+          toast('Modal URL must start with https://', 'error');
+          return;
+        }
+        saveStorage();
+        updateVaultStatusUI();
+        closeVault();
+        toast('API Vault saved locally!', 'success');
+      });
+
+      $('clearVaultBtn').addEventListener('click', () => {
+        state.openRouterKey = '';
+        state.modalUrl = '';
+        state.selectedModel = 'openrouter/free';
+        saveStorage();
+        $('openRouterKeyInput').value = '';
+        $('modalUrlInput').value = '';
+        updateVaultStatusUI();
+        toast('Vault cleared from this browser.', 'info');
+      });
+
+      $('videoUrlInput').addEventListener('input', (e) => detectPlatformIcon(e.target.value));
+      $('pasteUrlBtn').addEventListener('click', async () => {
+        try {
+          const text = await navigator.clipboard.readText();
+          if (text) {
+            $('videoUrlInput').value = text.trim();
+            detectPlatformIcon(text);
+          }
+        } catch (e) {
+          toast('Tap the input field and paste directly.', 'info');
+        }
+      });
+
+      document.querySelectorAll('.opt-framing').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.opt-framing').forEach((b) => b.classList.remove('pill-active'));
+          btn.classList.add('pill-active');
+          state.framing = btn.dataset.framing;
+        });
+      });
+      document.querySelectorAll('.opt-count').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.opt-count').forEach((b) => b.classList.remove('pill-active'));
+          btn.classList.add('pill-active');
+          state.clipCount = Number(btn.dataset.count) || 5;
+        });
+      });
+      document.querySelectorAll('.opt-length').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.opt-length').forEach((b) => b.classList.remove('pill-active'));
+          btn.classList.add('pill-active');
+          state.clipLength = Number(btn.dataset.length) || 45;
+        });
+      });
+      $('captionStyleSelect').addEventListener('change', (e) => {
+        state.captionStyle = e.target.value;
+      });
+
+      $('clipForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        if (state.running) return;
+        const url = $('videoUrlInput').value.trim();
+        if (!url) {
+          toast('Paste a YouTube, Twitch, or Kick link first.', 'warn');
+          $('videoUrlInput').focus();
+          return;
+        }
+        runLivePipeline(url);
+      });
+
+      $('runDemoBtn').addEventListener('click', runSamplePreview);
+      $('cancelRunBtn').addEventListener('click', () => {
+        if (state.abortController) state.abortController.abort();
+        state.running = false;
+        $('generateBtn').disabled = false;
+        $('pipelineSpinner').classList.add('hidden');
+        toast('Pipeline stopped.', 'info');
+      });
+
+      $('clearResultsBtn').addEventListener('click', () => {
+        $('studioResultsSection').classList.add('hidden');
+        $('studioClipsGrid').innerHTML = '';
+      });
+      $('librarySort').addEventListener('change', renderLibrary);
+      $('clearLibraryBtn').addEventListener('click', () => {
+        state.clips = [];
+        updateClipBadge();
+        renderLibrary();
+        toast('Cleared session library.', 'info');
+      });
+
+      $('copyDeployCmdBtn').addEventListener('click', () => {
+        copyText($('deployCmd').textContent.trim(), 'Deploy command copied!');
+      });
+
+      const MOBILE_COLAB_SCRIPT = "#@title ClipForge AI \u2014 1-Tap Mobile Deploy to Your Modal Account ($28/$0 Cap)\nMODAL_TOKEN_ID = \"\" #@param {type:\"string\"}\nMODAL_TOKEN_SECRET = \"\" #@param {type:\"string\"}\n\nimport os, subprocess, sys\nif not MODAL_TOKEN_ID.strip() or not MODAL_TOKEN_SECRET.strip():\n    raise ValueError(\"Paste both MODAL_TOKEN_ID and MODAL_TOKEN_SECRET from https://modal.com/settings/tokens first!\")\n\nos.environ[\"MODAL_TOKEN_ID\"] = MODAL_TOKEN_ID.strip()\nos.environ[\"MODAL_TOKEN_SECRET\"] = MODAL_TOKEN_SECRET.strip()\n\nprint(\"Installing Modal CLI...\")\nsubprocess.check_call([sys.executable, \"-m\", \"pip\", \"install\", \"-q\", \"modal\"])\n\nmodal_code = \"\\\"\\\"\\\"\\nClipForge AI \\u2014 100% BYOK Serverless Auto-Clipper Backend for Modal.com\\n---------------------------------------------------------------------\\nDeploys a FastAPI web endpoint on the user's OWN Modal Starter account ($30/mo free credit).\\nRecommended Modal caps (Settings -> Usage & Billing):\\n  - Workspace Budget (Usage Limit): $28\\n  - Spend Limit (out-of-pocket):    $0\\n\\nEndpoints:\\n  GET  /health               -> Verify endpoint connectivity & version\\n  POST /extract-transcript   -> Fetch YouTube/VOD metadata, transcript & heatmap spikes (no video downloaded)\\n  POST /render-clip          -> Partial-download ONLY the requested slice via yt-dlp --download-sections,\\n                                crop to 9:16 (Smart Center or Gameplay Split-Screen), burn styled captions,\\n                                and return the finished MP4 directly.\\n\\\"\\\"\\\"\\n\\nimport json\\nimport os\\nimport re\\nimport subprocess\\nimport tempfile\\nfrom pathlib import Path\\nfrom typing import List, Optional\\n\\nimport modal\\n\\nAPP_NAME = \\\"clipforge-auto-clipper\\\"\\n\\nimage = (\\n    modal.Image.debian_slim(python_version=\\\"3.11\\\")\\n    .apt_install(\\\"ffmpeg\\\", \\\"ca-certificates\\\", \\\"curl\\\", \\\"fonts-dejavu-core\\\", \\\"fonts-liberation\\\")\\n    .pip_install(\\n        \\\"fastapi[standard]>=0.115.0\\\",\\n        \\\"pydantic>=2.9.0\\\",\\n        \\\"yt-dlp>=2026.1.1\\\",\\n        \\\"youtube-transcript-api>=0.6.3\\\",\\n    )\\n)\\n\\napp = modal.App(APP_NAME, image=image)\\n\\n\\ndef _format_ass_time(seconds: float) -> str:\\n    seconds = max(0.0, seconds)\\n    hrs = int(seconds // 3600)\\n    mins = int((seconds % 3600) // 60)\\n    secs = int(seconds % 60)\\n    cs = int(round((seconds - int(seconds)) * 100))\\n    if cs >= 100:\\n        cs = 99\\n    return f\\\"{hrs}:{mins:02d}:{secs:02d}.{cs:02d}\\\"\\n\\n\\ndef _build_ass_subtitles(\\n    segments: List[dict],\\n    clip_start: float,\\n    clip_end: float,\\n    style: str = \\\"karaoke\\\",\\n) -> str:\\n    \\\"\\\"\\\"Create stylized 1080x1920 ASS subtitles relative to the clip start time.\\\"\\\"\\\"\\n    if style == \\\"pill\\\":\\n        # Bold white text with dark translucent pill-like box border\\n        style_line = (\\n            \\\"Style: Default,DejaVu Sans,62,&H00FFFFFF,&H0000FFFF,&H80000000,&HAA000000,\\\"\\n            \\\"-1,0,0,0,100,100,0,0,3,14,0,2,80,80,340,1\\\"\\n        )\\n    elif style == \\\"minimal\\\":\\n        style_line = (\\n            \\\"Style: Default,DejaVu Sans,52,&H00F8FAFC,&H0038BDF8,&H00000000,&H64000000,\\\"\\n            \\\"0,0,0,0,100,100,0,0,1,3,1,2,90,90,320,1\\\"\\n        )\\n    else:\\n        # Default \\\"karaoke\\\" word-pop Hormozi-style\\n        style_line = (\\n            \\\"Style: Default,DejaVu Sans,70,&H00FFFFFF,&H0000E5FF,&H00000000,&H99000000,\\\"\\n            \\\"-1,0,0,0,100,100,0,0,1,5,3,2,70,70,360,1\\\"\\n        )\\n\\n    header = f\\\"\\\"\\\"[Script Info]\\nTitle: ClipForge Auto Captions\\nScriptType: v4.00+\\nPlayResX: 1080\\nPlayResY: 1920\\nWrapStyle: 2\\nScaledBorderAndShadow: yes\\n\\n[V4+ Styles]\\nFormat: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding\\n{style_line}\\n\\n[Events]\\nFormat: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text\\n\\\"\\\"\\\"\\n    events = []\\n    for seg in segments:\\n        s = float(seg.get(\\\"start\\\", 0.0))\\n        d = float(seg.get(\\\"duration\\\", 0.0))\\n        e = s + max(d, 0.4)\\n        if e <= clip_start or s >= clip_end:\\n            continue\\n        rel_s = max(0.0, s - clip_start)\\n        rel_e = min(clip_end - clip_start, e - clip_start)\\n        if rel_e <= rel_s:\\n            continue\\n        raw_text = str(seg.get(\\\"text\\\", \\\"\\\")).replace(\\\"\\\\n\\\", \\\" \\\").strip()\\n        raw_text = re.sub(r\\\"\\\\s+\\\", \\\" \\\", raw_text)\\n        if not raw_text:\\n            continue\\n\\n        if style == \\\"karaoke\\\":\\n            words = raw_text.upper().split()\\n            chunk_size = 3\\n            chunk_dur = (rel_e - rel_s) / max(1, (len(words) + chunk_size - 1) // chunk_size)\\n            for idx in range(0, len(words), chunk_size):\\n                chunk = words[idx : idx + chunk_size]\\n                cs = rel_s + (idx // chunk_size) * chunk_dur\\n                ce = min(rel_e, cs + chunk_dur)\\n                if ce <= cs:\\n                    continue\\n                word_cs = max(10, int(round(((ce - cs) / len(chunk)) * 100)))\\n                karaoke_text = \\\" \\\".join(f\\\"{{\\\\\\\\k{word_cs}}}{w}\\\" for w in chunk)\\n                events.append(\\n                    f\\\"Dialogue: 0,{_format_ass_time(cs)},{_format_ass_time(ce)},Default,,0,0,0,,{karaoke_text}\\\"\\n                )\\n        else:\\n            safe_text = raw_text.replace(\\\"{\\\", \\\"(\\\").replace(\\\"}\\\", \\\")\\\")\\n            events.append(\\n                f\\\"Dialogue: 0,{_format_ass_time(rel_s)},{_format_ass_time(rel_e)},Default,,0,0,0,,{safe_text}\\\"\\n            )\\n\\n    return header + \\\"\\\\n\\\".join(events) + \\\"\\\\n\\\"\\n\\n\\ndef _extract_video_id(url: str) -> Optional[str]:\\n    patterns = [\\n        r\\\"(?:v=|\\\\/shorts\\\\/|youtu\\\\.be\\\\/|\\\\/embed\\\\/|\\\\/live\\\\/)([A-Za-z0-9_-]{11})\\\",\\n    ]\\n    for p in patterns:\\n        m = re.search(p, url)\\n        if m:\\n            return m.group(1)\\n    return None\\n\\n\\n@app.function(cpu=2.0, memory=2048, timeout=300, scaledown_window=15)\\n@modal.asgi_app()\\ndef api():\\n    from fastapi import FastAPI, HTTPException\\n    from fastapi.middleware.cors import CORSMiddleware\\n    from fastapi.responses import FileResponse\\n    from pydantic import BaseModel, Field\\n    from starlette.background import BackgroundTask\\n\\n    web_app = FastAPI(title=\\\"ClipForge Auto-Clipper API\\\", version=\\\"1.0.0\\\")\\n    web_app.add_middleware(\\n        CORSMiddleware,\\n        allow_origins=[\\\"*\\\"],\\n        allow_credentials=False,\\n        allow_methods=[\\\"*\\\"],\\n        allow_headers=[\\\"*\\\"],\\n    )\\n\\n    class TranscriptRequest(BaseModel):\\n        url: str\\n\\n    class RenderClipRequest(BaseModel):\\n        url: str\\n        start_time: float = Field(..., ge=0)\\n        end_time: float = Field(..., gt=0)\\n        framing: str = Field(default=\\\"smart\\\")          # \\\"smart\\\" | \\\"split\\\"\\n        caption_style: str = Field(default=\\\"karaoke\\\")  # \\\"karaoke\\\" | \\\"pill\\\" | \\\"minimal\\\" | \\\"none\\\"\\n        title: str = Field(default=\\\"clip\\\")\\n        segments: Optional[List[dict]] = None\\n\\n    @web_app.get(\\\"/health\\\")\\n    def health():\\n        return {\\\"status\\\": \\\"ok\\\", \\\"service\\\": \\\"clipforge-modal-byok\\\", \\\"version\\\": \\\"1.0.0\\\"}\\n\\n    @web_app.post(\\\"/extract-transcript\\\")\\n    def extract_transcript(req: TranscriptRequest):\\n        import yt_dlp\\n\\n        ydl_opts = {\\n            \\\"quiet\\\": True,\\n            \\\"no_warnings\\\": True,\\n            \\\"skip_download\\\": True,\\n            \\\"extract_flat\\\": False,\\n        }\\n        try:\\n            with yt_dlp.YoutubeDL(ydl_opts) as ydl:\\n                info = ydl.extract_info(req.url, download=False)\\n        except Exception as exc:\\n            raise HTTPException(status_code=400, detail=f\\\"Could not read video metadata: {exc}\\\")\\n\\n        title = info.get(\\\"title\\\") or \\\"Untitled Video\\\"\\n        duration = float(info.get(\\\"duration\\\") or 0)\\n        thumbnail = info.get(\\\"thumbnail\\\") or \\\"\\\"\\n        uploader = info.get(\\\"uploader\\\") or info.get(\\\"channel\\\") or \\\"Creator\\\"\\n\\n        # Pull YouTube's \\\"Most Replayed\\\" heatmap spikes if available\\n        heatmap = info.get(\\\"heatmap\\\") or []\\n        top_spikes = sorted(\\n            [\\n                {\\n                    \\\"start\\\": round(float(h.get(\\\"start_time\\\", 0)), 1),\\n                    \\\"end\\\": round(float(h.get(\\\"end_time\\\", 0)), 1),\\n                    \\\"value\\\": round(float(h.get(\\\"value\\\", 0)), 3),\\n                }\\n                for h in heatmap\\n                if h.get(\\\"value\\\") is not None\\n            ],\\n            key=lambda x: x[\\\"value\\\"],\\n            reverse=True,\\n        )[:12]\\n\\n        segments: List[dict] = []\\n        vid = _extract_video_id(req.url)\\n        if vid:\\n            try:\\n                from youtube_transcript_api import YouTubeTranscriptApi\\n\\n                if hasattr(YouTubeTranscriptApi, \\\"fetch\\\"):\\n                    fetched = YouTubeTranscriptApi().fetch(vid)\\n                    segments = [\\n                        {\\n                            \\\"start\\\": round(float(x.start), 2),\\n                            \\\"duration\\\": round(float(x.duration), 2),\\n                            \\\"text\\\": str(x.text),\\n                        }\\n                        for x in fetched\\n                    ]\\n                else:\\n                    raw = YouTubeTranscriptApi.get_transcript(vid)\\n                    segments = [\\n                        {\\n                            \\\"start\\\": round(float(x[\\\"start\\\"]), 2),\\n                            \\\"duration\\\": round(float(x[\\\"duration\\\"]), 2),\\n                            \\\"text\\\": str(x[\\\"text\\\"]),\\n                        }\\n                        for x in raw\\n                    ]\\n            except Exception:\\n                segments = []\\n\\n        return {\\n            \\\"title\\\": title,\\n            \\\"duration\\\": duration,\\n            \\\"thumbnail\\\": thumbnail,\\n            \\\"uploader\\\": uploader,\\n            \\\"heatmap_spikes\\\": top_spikes,\\n            \\\"segments\\\": segments,\\n            \\\"transcript_count\\\": len(segments),\\n        }\\n\\n    @web_app.post(\\\"/render-clip\\\")\\n    def render_clip(req: RenderClipRequest):\\n        if req.end_time <= req.start_time:\\n            raise HTTPException(status_code=400, detail=\\\"end_time must be greater than start_time.\\\")\\n        if (req.end_time - req.start_time) > 120:\\n            raise HTTPException(status_code=400, detail=\\\"Maximum clip length is 120 seconds.\\\")\\n\\n        tmpdir = Path(tempfile.mkdtemp(prefix=\\\"clipforge_\\\"))\\n        raw_path = tmpdir / \\\"raw.mp4\\\"\\n        out_path = tmpdir / \\\"short.mp4\\\"\\n        ass_path = tmpdir / \\\"captions.ass\\\"\\n\\n        section_spec = f\\\"*{req.start_time:.2f}-{req.end_time:.2f}\\\"\\n        ytdlp_cmd = [\\n            \\\"yt-dlp\\\",\\n            \\\"--no-playlist\\\",\\n            \\\"-f\\\",\\n            \\\"bestvideo[height<=1080][ext=mp4]+bestaudio[ext=m4a]/best[height<=1080][ext=mp4]/best\\\",\\n            \\\"--merge-output-format\\\",\\n            \\\"mp4\\\",\\n            \\\"--download-sections\\\",\\n            section_spec,\\n            \\\"--force-keyframes-at-cuts\\\",\\n            \\\"-o\\\",\\n            str(raw_path),\\n            req.url,\\n        ]\\n        try:\\n            subprocess.run(ytdlp_cmd, check=True, capture_output=True, text=True, timeout=180)\\n        except subprocess.CalledProcessError as exc:\\n            raise HTTPException(\\n                status_code=500,\\n                detail=f\\\"Section download failed: {(exc.stderr or exc.stdout)[-400:]}\\\",\\n            )\\n\\n        if not raw_path.exists():\\n            # yt-dlp occasionally appends format suffix\\n            candidates = list(tmpdir.glob(\\\"raw*\\\"))\\n            if not candidates:\\n                raise HTTPException(status_code=500, detail=\\\"Downloaded clip file not found.\\\")\\n            raw_path = candidates[0]\\n\\n        has_captions = req.caption_style != \\\"none\\\" and bool(req.segments)\\n        if has_captions:\\n            ass_content = _build_ass_subtitles(\\n                req.segments or [], req.start_time, req.end_time, req.caption_style\\n            )\\n            ass_path.write_text(ass_content, encoding=\\\"utf-8\\\")\\n\\n        # Framing filtergraph for 1080x1920 vertical Shorts\\n        if req.framing == \\\"split\\\":\\n            # Gameplay split-screen: top 1/3 corner facecam crop, bottom 2/3 main action crop\\n            filter_core = (\\n                \\\"[0:v]split=2[vtop][vbot];\\\"\\n                \\\"[vtop]crop=iw*0.36:ih*0.36:iw*0.02:ih*0.04,scale=1080:640:force_original_aspect_ratio=increase,crop=1080:640[cam];\\\"\\n                \\\"[vbot]scale=1080:1280:force_original_aspect_ratio=increase,crop=1080:1280[game];\\\"\\n                \\\"[cam][game]vstack=inputs=2[vbase]\\\"\\n            )\\n        else:\\n            # Smart center 9:16 fill with subtle sharpness\\n            filter_core = (\\n                \\\"[0:v]scale=1080:1920:force_original_aspect_ratio=increase,\\\"\\n                \\\"crop=1080:1920[vbase]\\\"\\n            )\\n\\n        if has_captions:\\n            escaped_ass = str(ass_path).replace(\\\"\\\\\\\\\\\", \\\"/\\\").replace(\\\":\\\", \\\"\\\\\\\\:\\\")\\n            filter_complex = f\\\"{filter_core};[vbase]ass='{escaped_ass}'[vout]\\\"\\n        else:\\n            filter_complex = f\\\"{filter_core};[vbase]null[vout]\\\"\\n\\n        ffmpeg_cmd = [\\n            \\\"ffmpeg\\\",\\n            \\\"-y\\\",\\n            \\\"-i\\\",\\n            str(raw_path),\\n            \\\"-filter_complex\\\",\\n            filter_complex,\\n            \\\"-map\\\",\\n            \\\"[vout]\\\",\\n            \\\"-map\\\",\\n            \\\"0:a?\\\",\\n            \\\"-c:v\\\",\\n            \\\"libx264\\\",\\n            \\\"-preset\\\",\\n            \\\"veryfast\\\",\\n            \\\"-crf\\\",\\n            \\\"23\\\",\\n            \\\"-c:a\\\",\\n            \\\"aac\\\",\\n            \\\"-b:a\\\",\\n            \\\"128k\\\",\\n            \\\"-movflags\\\",\\n            \\\"+faststart\\\",\\n            str(out_path),\\n        ]\\n        try:\\n            subprocess.run(ffmpeg_cmd, check=True, capture_output=True, text=True, timeout=180)\\n        except subprocess.CalledProcessError as exc:\\n            raise HTTPException(\\n                status_code=500,\\n                detail=f\\\"FFmpeg render failed: {(exc.stderr or exc.stdout)[-400:]}\\\",\\n            )\\n\\n        safe_name = re.sub(r\\\"[^a-zA-Z0-9_-]+\\\", \\\"_\\\", req.title)[:48] or \\\"clipforge_short\\\"\\n\\n        def cleanup():\\n            import shutil\\n            shutil.rmtree(tmpdir, ignore_errors=True)\\n\\n        return FileResponse(\\n            path=str(out_path),\\n            media_type=\\\"video/mp4\\\",\\n            filename=f\\\"{safe_name}.mp4\\\",\\n            background=BackgroundTask(cleanup),\\n        )\\n\\n    return web_app\\n\"\nwith open(\"modal_clipper.py\", \"w\", encoding=\"utf-8\") as f:\n    f.write(modal_code)\n\nprint(\"Deploying modal_clipper.py to your Modal account...\")\nres = subprocess.run([\"modal\", \"deploy\", \"modal_clipper.py\"], capture_output=True, text=True)\nprint(res.stdout)\nif res.returncode != 0:\n    print(\"ERROR:\\n\", res.stderr)\nelse:\n    print(\"\\n\u2705 Copy the https://...modal.run URL above and paste it into ClipForge's API Vault!\")\n";
+
+      $('copyColabScriptBtn').addEventListener('click', () => {
+        copyText(MOBILE_COLAB_SCRIPT, 'Mobile Colab script copied! Paste into Colab and tap Play.');
+      });
+
+      $('githubNotebookUrl').addEventListener('input', (e) => {
+        const val = e.target.value.trim();
+        const link = $('openRepoColabLink');
+        if (val.startsWith('https://github.com/')) {
+          const colabPath = val.replace('https://github.com/', 'https://colab.research.google.com/github/');
+          link.href = colabPath;
+        } else {
+          link.href = 'https://colab.research.google.com/github/SudarshanPund/clipforge-studio/blob/main/deploy_to_modal.ipynb';
+        }
+      });
+
+      $('vaultGoGuideBtn').addEventListener('click', () => {
+        closeVault();
+        switchView('guide');
+      });
+
+
+      $('closePreviewBtn').addEventListener('click', closePreview);
+      $('previewModal').addEventListener('click', (e) => { if (e.target === $('previewModal')) closePreview(); });
+      $('previewDownloadBtn').addEventListener('click', () => {
+        if (state.activePreviewClip) handleDownload(state.activePreviewClip);
+      });
+
+      // Init
+      loadStorage();
+      updateVaultStatusUI();
+      if (window.lucide) lucide.createIcons();
+    })();
+  </script>
+</body>
+</html>

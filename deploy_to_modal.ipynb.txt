@@ -1,0 +1,69 @@
+{
+ "cells": [
+  {
+   "cell_type": "markdown",
+   "metadata": {},
+   "source": [
+    "# ClipForge AI — 1-Click Deploy to Your Free Modal Account\n",
+    "\n",
+    "Before running this notebook:\n",
+    "1. Create a free account at **https://modal.com** (Starter plan includes **$30/month free compute**).\n",
+    "2. Go to **Settings → Usage & Billing** and set:\n",
+    "   - **Workspace Budget (Usage Limit):** `$28`\n",
+    "   - **Spend Limit (Out-of-pocket):** `$0`\n",
+    "3. Go to **Settings → API Tokens → Create Token** and copy your **Token ID** and **Token Secret**.\n",
+    "4. Paste them below and tap **Play**."
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": null,
+   "metadata": {},
+   "outputs": [],
+   "source": [
+    "#@title 1. Enter Your Modal Credentials & Deploy\n",
+    "MODAL_TOKEN_ID = \"\" #@param {type:\"string\"}\n",
+    "MODAL_TOKEN_SECRET = \"\" #@param {type:\"string\"}\n",
+    "\n",
+    "import os, subprocess, sys\n",
+    "if not MODAL_TOKEN_ID or not MODAL_TOKEN_SECRET:\n",
+    "    raise ValueError(\"Paste both MODAL_TOKEN_ID and MODAL_TOKEN_SECRET above first.\")\n",
+    "\n",
+    "os.environ[\"MODAL_TOKEN_ID\"] = MODAL_TOKEN_ID.strip()\n",
+    "os.environ[\"MODAL_TOKEN_SECRET\"] = MODAL_TOKEN_SECRET.strip()\n",
+    "\n",
+    "subprocess.check_call([sys.executable, \"-m\", \"pip\", \"install\", \"-q\", \"modal\"])\n",
+    "print(\"Modal CLI installed! Upload modal_clipper.py next to this notebook, then run Cell 2.\")"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": null,
+   "metadata": {},
+   "outputs": [],
+   "source": [
+    "#@title 2. Deploy ClipForge Backend to Your Modal Account\n",
+    "import subprocess\n",
+    "result = subprocess.run([\"modal\", \"deploy\", \"modal_clipper.py\"], capture_output=True, text=True)\n",
+    "print(result.stdout)\n",
+    "if result.returncode != 0:\n",
+    "    print(\"ERROR:\\n\", result.stderr)\n",
+    "else:\n",
+    "    print(\"\\n✅ Done! Copy the https://...modal.run URL printed above and paste it into ClipForge's API Vault.\")"
+   ]
+  }
+ ],
+ "metadata": {
+  "kernelspec": {
+   "display_name": "Python 3",
+   "language": "python",
+   "name": "python3"
+  },
+  "language_info": {
+   "name": "python",
+   "version": "3.11"
+  }
+ },
+ "nbformat": 4,
+ "nbformat_minor": 4
+}
